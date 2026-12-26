@@ -1,182 +1,156 @@
-# 资源示例
+# Resources — 1.0
 
-`defineMcpResource` 暴露可通过 URI 访问的只读数据。工具包会自动发现 `server/mcp/resources/` 下的任何文件。有两种形式：
+Contents:
 
-- **文件简写** — 设置 `file: '…'`，工具包会自动生成 URI、MIME 类型和处理器。
-- **标准 / 模板** — 设置 `uri`（字符串或 `ResourceTemplate`）以及 `handler`。
+- Publish one concrete URI
+- Return explicit content
+- Use request context
+- Declare a URI template
+- Read callback arguments
+- Protect every application callback
+- Put metadata on the definition
+- Return binary contents
+- Advertise client caching deliberately
+- Report read failures
 
-## 文件简写（零处理器）
+## Publish one concrete URI
 
-```typescript [server/mcp/resources/readme.ts]
+```ts [server/mcp/resources/help.ts]
+import { defineMcpResource } from '@nuxtjs/mcp-toolkit/server'
+
 export default defineMcpResource({
-  description: '项目 README 文件',
-  file: 'README.md', // URI 自动生成，如 file:///…/README.md
+  uri: 'docs://help',
+  description: 'How to use this MCP server',
+  mimeType: 'text/plain',
+  handler: () => 'Use the greet tool to greet someone by name.',
 })
 ```
 
-MIME 类型会根据扩展名推断（`.md` → `text/markdown`，`.json` → `application/json`，等等）。如有需要，可通过 `metadata.mimeType` 覆盖。
+This publishes `docs://help` under the name `help`. A URI identifies content in your application; it does not need to be a public HTTP URL or a filesystem path.
 
-## 静态资源（自定义 URI + 处理器）
+`name` and `title` are derived from the filename when omitted. Set them explicitly when a different spelling is useful. Duplicate concrete URIs and advertised names within one endpoint fail validation.
 
-```typescript [server/mcp/resources/config.ts]
+## Return explicit content
+
+```ts [server/mcp/resources/release-notes.ts]
+import { defineMcpResource } from '@nuxtjs/mcp-toolkit/server'
+
 export default defineMcpResource({
-  description: '应用配置',
-  uri: 'config:///app',
-  metadata: { mimeType: 'application/json' },
-  handler: async (uri) => ({
+  uri: 'docs://release-notes',
+  description: 'Release notes for this application',
+  mimeType: 'text/markdown',
+  handler: uri => ({
     contents: [{
-      uri: uri.toString(),
-      mimeType: 'application/json',
-      text: JSON.stringify({
-        environment: process.env.NODE_ENV,
-        apiUrl: process.env.API_URL,
-        features: { darkMode: true, analytics: false },
-      }, null, 2),
+      uri: uri.href,
+      mimeType: 'text/markdown',
+      text: '# Release notes\n\nThe MCP endpoint supports typed results.',
     }],
   }),
 })
 ```
 
-## 数据库资源（带缓存）
+The contents URI is the requested address. Keep content MIME metadata accurate so clients can render it appropriately. See [file operations](https://mcp-toolkit.nuxt.dev/1.x/guides/files-as-resources) for a real file-backed resource.
 
-```typescript [server/mcp/resources/users.ts]
-import { useDrizzle } from '~/server/utils/drizzle'
-import { users as usersTable } from '~/server/db/schema'
+## Use request context
+
+A static handler receives `(uri, event)`. Read verified user or tenant identity from the current event, and apply it to every private data query. A shared definition must not capture a user's identity at initialization.
+
+See [templates](https://mcp-toolkit.nuxt.dev/1.x/core/resources/resource-templates) when the URI contains variables, or [metadata and errors](https://mcp-toolkit.nuxt.dev/1.x/core/resources/define-resources) for binary content and client cache hints.
+
+## Declare a URI template
+
+```ts [server/mcp/resources/guides.ts]
+import { defineMcpResource } from '@nuxtjs/mcp-toolkit/server'
+import { z } from 'zod'
+
+const guides: Record<string, string> = {
+  installation: 'Install the module and add it to nuxt.config.ts.',
+  caching: 'Cache reusable application work with Nitro cached functions.',
+}
 
 export default defineMcpResource({
-  description: '最近用户列表',
-  uri: 'db:///users',
-  metadata: { mimeType: 'application/json' },
-  cache: '1m',
-  handler: async (uri) => {
-    const users = await useDrizzle().select().from(usersTable).limit(100)
-    return {
-      contents: [{
-        uri: uri.toString(),
-        mimeType: 'application/json',
-        text: JSON.stringify(users, null, 2),
-      }],
-    }
+  uriTemplate: 'docs://guides/{slug}',
+  description: 'Read an application guide',
+  mimeType: 'text/plain',
+  list: () => Object.keys(guides).map(slug => ({
+    name: slug,
+    uri: `docs://guides/${slug}`,
+  })),
+  complete: ({ argument }) => ({
+    values: Object.keys(guides).filter(slug => slug.startsWith(argument.value)),
+  }),
+  handler: (_uri, variables) => {
+    const { slug } = z.object({ slug: z.string().min(1) }).parse(variables)
+    const guide = guides[slug]
+    if (guide === undefined) throw new Error('Guide not found')
+    return guide
   },
 })
 ```
 
-## 模板资源（URI 变量）
+The toolkit compiles `uriTemplate` through the shared engine's template helper. Do not construct an SDK `ResourceTemplate` or use the old nested resource metadata contract.
 
-对于带占位符的 URI 模式，请从 SDK 传入 `ResourceTemplate`：
+## Read callback arguments
 
-```typescript [server/mcp/resources/user.ts]
-import { ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js'
+| Callback | Arguments | Return |
+| --- | --- | --- |
+| `handler` | `(uri, variables, event)` | Text or `{ contents }` |
+| `list` | `event` | Array of resource descriptors |
+| `complete` | `({ argument, arguments }, event)` | `{ values, total?, hasMore? }` |
+
+`argument` contains the variable name and current prefix. `arguments` contains any already-resolved values sent by the client. Use the current event when suggestions or enumeration depend on verified identity.
+
+`list` returns the descriptor array directly, rather than a nested `{ resources }` object. Listing a template and reading a member are separate operations. Validate application-specific identifiers before accessing a database or storage.
+
+## Protect every application callback
+
+A resource's `scopes` gate reads, template enumeration, and completion. Missing scopes prevent application callbacks from running. Unauthorized template enumeration fails `resources/list`; the toolkit does not quietly return a partial list. Static definition metadata remains visible after endpoint authentication.
+
+See [OAuth scopes](https://mcp-toolkit.nuxt.dev/1.x/authentication/scopes) and [resource organization](https://mcp-toolkit.nuxt.dev/1.x/servers/catalogs).
+
+## Put metadata on the definition
+
+`description`, `mimeType`, `icons`, `group`, `tags`, `scopes`, and `_meta` are top-level properties. MCP `_meta` carries extension metadata; use typed toolkit properties for groups, tags, and scopes.
+
+## Return binary contents
+
+```ts [server/mcp/resources/pixel.ts]
+import { defineMcpResource } from '@nuxtjs/mcp-toolkit/server'
 
 export default defineMcpResource({
-  description: '按 ID 获取用户',
-  uri: new ResourceTemplate('user:///{id}', { list: undefined }),
-  metadata: { mimeType: 'application/json' },
-  handler: async (uri, { id }) => {
-    const user = await getUser(String(id))
-    if (!user) {
-      throw createError({ statusCode: 404, message: `User ${id} not found` })
-    }
-    return {
-      contents: [{
-        uri: uri.toString(),
-        mimeType: 'application/json',
-        text: JSON.stringify(user, null, 2),
-      }],
-    }
-  },
+  uri: 'images://pixel',
+  description: 'A one-pixel PNG example',
+  mimeType: 'image/png',
+  handler: uri => ({
+    contents: [{
+      uri: uri.href,
+      mimeType: 'image/png',
+      blob: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=',
+    }],
+  }),
 })
 ```
 
-第二个处理器参数是解析后的 URI 变量（`{ id }`）。对于集合，在模板上设置 `list: () => ({ resources: [...] })` 以声明可枚举项。
+Use `text` for text contents and base64 `blob` for binary contents. Tool media helpers are for tool content blocks; resource contents use the resource result shape.
 
-## 带注解的资源
+## Advertise client caching deliberately
 
-`metadata.annotations` 允许客户端优先显示并筛选内容：
+```ts [server/mcp/resources/cached-help.ts]
+import { defineMcpResource } from '@nuxtjs/mcp-toolkit/server'
 
-```typescript
 export default defineMcpResource({
-  description: '项目 README',
-  file: 'README.md',
-  metadata: {
-    mimeType: 'text/markdown',
-    annotations: {
-      audience: ['user', 'assistant'], // 谁应该看到它
-      priority: 0.8,                    // 0-1，帮助客户端选择
-      lastModified: new Date().toISOString(),
-    },
-  },
+  uri: 'docs://help',
+  description: 'How to use this MCP server',
+  mimeType: 'text/plain',
+  cache: { ttlMs: 60_000, cacheScope: 'public' },
+  handler: () => 'Use the greet tool to greet someone by name.',
 })
 ```
 
-`metadata` 下的其他内容会在列表响应中作为 `_meta` 转发——便于自定义 UI 字段。
+Here `cache` is the shared engine's client cache-hint object. It uses milliseconds and does not memoize the handler. Public hints are appropriate only for content that can be reused across authorization contexts. Legacy clients may not understand these modern hints.
 
-## 条件可见性（`enabled`）
+To cache server work, use Nitro cached application functions with keys that include verified identity for private data. See [server caching](https://mcp-toolkit.nuxt.dev/1.x/advanced/runtime/caching).
 
-按请求隐藏资源——在中间件之后运行，因此 `event.context` 可用：
+## Report read failures
 
-```typescript [server/mcp/resources/private-keys.ts]
-export default defineMcpResource({
-  description: '当前用户的私有 API 密钥',
-  uri: 'config:///keys',
-  enabled: event => Boolean(event.context.user?.isAdmin),
-  metadata: { mimeType: 'application/json' },
-  handler: async (uri) => {
-    const event = useEvent()
-    const keys = await listKeys(event.context.user.id)
-    return {
-      contents: [{
-        uri: uri.toString(),
-        mimeType: 'application/json',
-        text: JSON.stringify(keys),
-      }],
-    }
-  },
-})
-```
-
-## 分组与标签
-
-会从子文件夹自动推断——`server/mcp/resources/admin/keys.ts` → `group: 'admin'`。也可以显式覆盖：
-
-```typescript
-export default defineMcpResource({
-  group: 'admin',
-  tags: ['secret'],
-  description: '敏感资源',
-  // ...
-})
-```
-
-`listMcpResources({ group: 'admin' })` 和 `getMcpResources({ tags: ['secret'] })` 会据此过滤。
-
-## 二进制内容
-
-对于二进制载荷，返回 `blob`（base64）而不是 `text`：
-
-```typescript [server/mcp/resources/logo.ts]
-import { readFile } from 'node:fs/promises'
-
-export default defineMcpResource({
-  description: '项目徽标',
-  uri: 'asset:///logo',
-  metadata: { mimeType: 'image/png' },
-  handler: async (uri) => {
-    const buffer = await readFile('public/logo.png')
-    return {
-      contents: [{
-        uri: uri.toString(),
-        mimeType: 'image/png',
-        blob: buffer.toString('base64'),
-      }],
-    }
-  },
-})
-```
-
-## 另请参见
-
-- [资源文档](https://mcp-toolkit.nuxt.dev/resources/overview)
-- [静态资源与结构](https://mcp-toolkit.nuxt.dev/resources/static-and-structure)
-- [模板与处理器](https://mcp-toolkit.nuxt.dev/resources/templates-and-handlers)
-- [元数据、内容与错误](https://mcp-toolkit.nuxt.dev/resources/content-metadata-errors)
+Throw when a read cannot be completed. Resources have no tool-style `isError` result; returning error text inside `contents` would present it as content. Keep public error messages appropriate for callers and record private diagnostics in application logs.

@@ -3,6 +3,16 @@ export default defineAppConfig({
     title: 'Nuxt MCP Toolkit 中文文档',
   },
   seo: {
+    schema: {
+      type: 'SoftwareApplication',
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Node.js',
+      price: 0,
+      sameAs: [
+        'https://github.com/nuxt-modules/mcp-toolkit',
+        'https://www.npmjs.com/package/@nuxtjs/mcp-toolkit',
+      ],
+    },
     titleTemplate: '%s - Nuxt MCP Toolkit 中文文档',
     title: 'Nuxt MCP Toolkit 中文文档',
     description: '在 Nuxt 应用中直接创建 MCP 服务器。使用简洁直观的 API 定义工具、资源和提示词。',
@@ -64,6 +74,11 @@ export default defineAppConfig({
     contentToc: {
       defaultVariants: {
         highlightVariant: 'circuit',
+      },
+    },
+    pageAside: {
+      slots: {
+        root: 'lg:self-start',
       },
     },
     contentSurround: {

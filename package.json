@@ -8,7 +8,7 @@
   },
   "author": "Hugo Richard <hugo.richard@vercel.com>",
   "license": "MIT",
-  "packageManager": "pnpm@11.28.0",
+  "packageManager": "pnpm@12.16.1",
   "scripts": {
     "dev": "turbo run dev --filter=@nuxtjs/mcp-toolkit-playground",
     "dev:nitro": "turbo run dev --filter=nitro-mcp-toolkit-playground",
@@ -25,6 +25,7 @@
     "lint:docs": "turbo run lint --filter=@nuxtjs/mcp-toolkit-docs",
     "lint:package": "turbo run lint:package --filter=nitro-mcp-toolkit",
     "test": "turbo run test --filter=@nuxtjs/mcp-toolkit --filter=nitro-mcp-toolkit",
+    "test:release": "node --test scripts/release-channel.test.ts",
     "bench:nitro": "pnpm --filter nitro-mcp-toolkit bench:catalog",
     "test:package": "node scripts/verify-nitro-package.ts",
     "test:coverage": "turbo run test:coverage --filter=nitro-mcp-toolkit",
@@ -43,8 +44,8 @@
     "@changesets/changelog-github": "^1.0.1",
     "@changesets/cli": "^3.0.3",
     "@nuxt/eslint-config": "^1.17.0",
-    "eslint": "^10.11.0",
-    "turbo": "^2.11.4",
+    "eslint": "^10.14.0",
+    "turbo": "^2.11.10",
     "typescript": "~6.0.3"
   },
   "workspaces": [

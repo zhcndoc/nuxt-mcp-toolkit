@@ -1,256 +1,137 @@
-# 工具示例
+# Tool examples — 1.0 beta
 
-适用于 `defineMcpTool` 的现代、可直接复制粘贴的示例。所有示例都使用**直接返回**（工具包会自动将字符串、数字、布尔值、对象和数组包装成正确的 MCP 结构）以及在失败时使用 **`throw createError({ statusCode, message })`**。
+These examples use the current shared runtime. Keep full input/output schemas when data benefits from them, and omit `inputSchema` for tools with no arguments. Names and titles come from filenames unless explicitly set.
 
-## BMI 计算器（类型化结构化输出）
+Contents:
 
-```typescript [server/mcp/tools/bmi-calculator.ts]
+- Typed BMI calculator
+- Tool with no arguments
+- Cached external data with typed output
+- Schema examples
+- Results and errors
+- Agent feedback
+
+## Typed BMI calculator
+
+```ts [server/mcp/tools/bmi-calculator.ts]
 import { z } from 'zod'
+import { defineMcpTool } from '@nuxtjs/mcp-toolkit/server'
+
+const bmiOutput = z.object({
+  bmi: z.number(),
+  category: z.enum(['underweight', 'normal', 'overweight', 'obese']),
+})
 
 export default defineMcpTool({
-  description: '计算身体质量指数',
+  description: 'Calculate Body Mass Index from height and weight',
   annotations: { readOnlyHint: true, openWorldHint: false },
-  inputSchema: {
-    height: z.number().positive().describe('身高，单位为米'),
-    weight: z.number().positive().describe('体重，单位为千克'),
-  },
-  inputExamples: [{ height: 1.75, weight: 70 }],
-  outputSchema: {
-    bmi: z.number(),
-    category: z.string(),
-    healthy: z.boolean(),
-  },
-  handler: async ({ height, weight }) => {
-    const bmi = +(weight / (height * height)).toFixed(2)
-    const category = bmi < 18.5 ? '体重过轻' : bmi < 25 ? '正常' : bmi < 30 ? '超重' : '肥胖'
-    return {
-      structuredContent: { bmi, category, healthy: bmi >= 18.5 && bmi < 25 },
-    }
+  inputSchema: z.object({
+    heightM: z.number().positive().describe('Height in meters'),
+    weightKg: z.number().positive().describe('Weight in kilograms'),
+  }),
+  outputSchema: bmiOutput,
+  handler: ({ heightM, weightKg }) => {
+    const bmi = Number((weightKg / (heightM * heightM)).toFixed(2))
+    const category = bmi < 18.5 ? 'underweight'
+      : bmi < 25 ? 'normal'
+        : bmi < 30 ? 'overweight' : 'obese'
+
+    return { bmi, category }
   },
 })
 ```
 
-当只设置了 `structuredContent` 时，工具包会自动生成一个文本回退内容（`JSON.stringify(structuredContent)`），因此旧版客户端仍然能看到可读内容。
+`outputSchema` infers the callback's return shape and validates the result. Return its data directly: the toolkit emits the value the schema parsed, defaults and transforms applied, as `structuredContent` and a compact JSON text fallback. A return value that violates the advertised output schema is a protocol error. A non-object schema, such as `z.array(item)`, reaches 2025-era clients wrapped as `{ result }`; use an object schema when every client should see the same shape.
 
-## 外部 API（第三方获取 + 缓存）
+## Tool with no arguments
 
-```typescript [server/mcp/tools/weather.ts]
-import { z } from 'zod'
+```ts [server/mcp/tools/ping.ts]
+import { defineMcpTool } from '@nuxtjs/mcp-toolkit/server'
 
 export default defineMcpTool({
-  description: '获取某个城市的当前天气',
+  description: 'Check connectivity',
+  handler: () => 'pong',
+})
+```
+
+Do not add an empty schema or an unused Zod import. A no-input handler receives `event` as its first argument if it needs request context. With an input schema, the signature is `(args, event)`.
+
+## Cached external data with typed output
+
+For Nuxt 4 / Nitro 2 on Node:
+
+```ts [server/mcp/tools/get-product.ts]
+import { defineCachedFunction } from 'nitropack/runtime'
+import { defineMcpTool } from '@nuxtjs/mcp-toolkit/server'
+import { z } from 'zod'
+
+const productSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+})
+
+const getProduct = defineCachedFunction(async (id: string) => {
+  const response = await fetch(
+    `https://api.example.com/products/${encodeURIComponent(id)}`,
+  )
+  if (!response.ok) throw new Error('The product service is unavailable.')
+  return productSchema.parse(await response.json())
+}, {
+  name: 'mcp-public-product',
+  maxAge: 600,
+  swr: false,
+})
+
+export default defineMcpTool({
+  description: 'Get a public product',
   annotations: { readOnlyHint: true, openWorldHint: true },
-  cache: '10m',
-  inputSchema: {
-    city: z.string().min(1).describe('城市名称'),
-    units: z.enum(['metric', 'imperial']).default('metric').describe('温度单位'),
-  },
-  handler: async ({ city, units }) => {
-    const apiKey = process.env.WEATHER_API_KEY
-    if (!apiKey) throw createError({ statusCode: 500, message: '缺少 WEATHER_API_KEY' })
-
-    const data = await $fetch<{ temperature: number, description: string }>('https://api.weather.com/v1/current', {
-      query: { city, units, apikey: apiKey },
-    })
-
-    return `Weather in ${city}: ${data.temperature}°${units === 'metric' ? 'C' : 'F'}, ${data.description}`
-  },
+  inputSchema: z.object({ id: z.string().min(1) }),
+  outputSchema: productSchema,
+  handler: ({ id }) => getProduct(id),
 })
 ```
 
-`cache: '10m'` 会根据输入参数进行键控。可以传入完整的 Nitro 缓存选项对象来配置 `swr`、自定义 `getKey` 等。（[Nitro 缓存 →](https://nitro.build/guide/cache#options)）
+Replace the example upstream URL. The default key hashes function arguments, so each product ID gets its own entry. `maxAge` is seconds; `swr: false` waits for fresh data after expiry. Parse upstream data before caching it. For standalone Nitro 3, import `defineCachedFunction` from `nitro/cache` and tool helpers from `nitro-mcp-toolkit`.
 
-这里 `swr` 默认是 `false`（Nitro 默认是 `true`）。当 `swr: true` 时，处理函数会在响应发送后刷新，因此请求作用域的日志/追踪可能会丢失——只有在你接受这一点时才启用。
+Cache application values rather than JSON-RPC responses. Authorize private operations on every invocation and include verified user/tenant identity in the cached function arguments. Do not capture identity in a shared closure or put the only access check inside a cached function.
 
-## 数据库变更（数据库 + 软认证 + 可观测性）
+The beta does not accept the old tool-level `cache: '10m'` option. See [errors and caching](https://mcp-toolkit.nuxt.dev/1.x/advanced/runtime/caching) for storage, lifecycle, and client-cache distinctions. Worker lifecycle support must use the host's event/runtime; a toolkit MCP event inside Nitro 2 is not its native H3 v1 cache event.
 
-```typescript [server/mcp/tools/create-todo.ts]
+## Schema examples
+
+```ts [server/mcp/tools/preview-search.ts]
 import { z } from 'zod'
-import { useDrizzle } from '~/server/utils/drizzle'
-import { todos } from '~/server/db/schema'
+import { defineMcpTool } from '@nuxtjs/mcp-toolkit/server'
+
+const input = z.object({
+  query: z.string(),
+  limit: z.number().int().positive().default(10),
+})
+const examples = [{ query: 'caching' }]
 
 export default defineMcpTool({
-  description: '为当前用户创建一个新的待办事项',
-  annotations: { destructiveHint: false, idempotentHint: false, openWorldHint: false },
-  enabled: event => Boolean(event.context.user), // 未认证时隐藏
-  inputSchema: {
-    title: z.string().min(1).describe('待办事项标题'),
-    completed: z.boolean().default(false).describe('完成状态'),
-  },
-  inputExamples: [
-    { title: '买杂货' },
-    { title: '部署 v2', completed: false },
-  ],
-  handler: async ({ title, completed }) => {
-    const event = useEvent()
-    const log = useMcpLogger('todos')
-
-    const [todo] = await useDrizzle()
-      .insert(todos)
-      .values({ title, completed, userId: event.context.user.id })
-      .returning()
-
-    log.event('todo_created', { todoId: todo.id })
-    return todo // 普通对象 — 由工具包自动转为字符串
-  },
+  description: 'Preview search parameters',
+  inputSchema: input.meta({ examples }),
+  handler: args => args,
 })
 ```
 
-## 文件操作（优雅错误处理）
+Zod's `.meta({ examples })` emits the JSON Schema `examples` annotation. Client use of examples varies.
 
-```typescript [server/mcp/tools/read-file.ts]
-import { z } from 'zod'
-import { readFile, access } from 'node:fs/promises'
+MCP `_meta` is a separate extension-metadata field. `_meta.inputExamples` is a custom convention, not a standard MCP input-example field. The 0.x top-level `inputExamples` helper is not in the current beta; do not generate it as though it exists. Use the custom metadata convention only for a client that expects it. See [annotations and metadata](https://mcp-toolkit.nuxt.dev/1.x/core/tools/annotations-metadata).
 
-export default defineMcpTool({
-  description: '读取项目文件的内容',
-  annotations: { readOnlyHint: true, openWorldHint: false },
-  inputSchema: {
-    path: z.string().describe('相对于项目根目录的路径'),
-  },
-  handler: async ({ path }) => {
-    try {
-      await access(path)
-    }
-    catch {
-      throw createError({ statusCode: 404, message: `未找到文件：${path}` })
-    }
-    return await readFile(path, 'utf-8')
-  },
-})
+## Results and errors
+
+Without an output schema, a plain object return is sent as `structuredContent` plus compact JSON text; arrays stay text only. Use `toolResult({ content, structuredContent })` for a full protocol envelope alongside an output schema. Without it, objects with fields named `content` or `isError` still mean schema data when an output schema exists. `imageResult` and `audioResult` create media blocks.
+
+Thrown H3 and evlog errors become `isError` results with their message, status and data, at any status. Any other thrown error is logged and answers the `mcp.TOOL_FAILED` evlog error (`The tool "<name>" failed on the server.`), except with `NODE_ENV=development`, where its message is sent. Throw evlog's `createError` (with `why` and `fix`) for anything the model should read. Arguments that fail input validation produce an `isError` result without invoking the handler. Unknown tools and invalid advertised output produce protocol errors. Keep private diagnostics in application logging.
+
+Annotations describe behavior but never grant authorization. Use typed `group`, `tags`, and `scopes` properties; do not hand-build their generated `_meta` entries. For private catalog metadata, use independently authenticated endpoints.
+
+## Agent feedback
+
+```ts [nuxt.config.ts]
+mcp: { feedback: { webhook: { url: { env: 'FEEDBACK_WEBHOOK_URL' } } } }
 ```
 
-## 图片工具（`imageResult`）
-
-```typescript [server/mcp/tools/screenshot.ts]
-import { z } from 'zod'
-
-export default defineMcpTool({
-  description: '捕获某个 URL 的截图',
-  annotations: { readOnlyHint: true, openWorldHint: true },
-  inputSchema: { url: z.string().url().describe('要捕获的页面') },
-  handler: async ({ url }) => {
-    const buffer = await captureUrl(url) // 你的截图工具
-    return imageResult(buffer.toString('base64'), 'image/png')
-  },
-})
-```
-
-## 音频工具（`audioResult`）
-
-```typescript [server/mcp/tools/synthesize-speech.ts]
-import { z } from 'zod'
-
-export default defineMcpTool({
-  description: '从文本合成语音',
-  inputSchema: {
-    text: z.string().min(1),
-    voice: z.enum(['alloy', 'nova', 'shimmer']).default('alloy'),
-  },
-  handler: async ({ text, voice }) => {
-    const audio = await synthesize({ text, voice })
-    return audioResult(audio.toString('base64'), 'audio/mp3')
-  },
-})
-```
-
-## 交互式工具（引导式询问）
-
-在请求进行到一半时向用户询问缺失的细节：
-
-```typescript [server/mcp/tools/create-release.ts]
-import { z } from 'zod'
-
-export default defineMcpTool({
-  description: '在询问频道后创建发布版本',
-  inputSchema: { name: z.string().describe('发布名称') },
-  handler: async ({ name }) => {
-    const elicit = useMcpElicitation()
-    if (!elicit.supports('form')) {
-      return `请使用支持引导式询问的客户端，然后重新运行 "${name}".`
-    }
-
-    const result = await elicit.form({
-      message: `为 "${name}" 选择一个发布频道`,
-      schema: {
-        channel: z.enum(['stable', 'beta', 'canary']).describe('发布频道'),
-        notify: z.boolean().default(true).describe('通知订阅者'),
-      },
-    })
-
-    if (result.action !== 'accept') return `Release cancelled (${result.action}).`
-    return `Created "${name}" on ${result.content.channel} (notify=${result.content.notify}).`
-  },
-})
-```
-
-需要 `nitro.experimental.asyncContext: true`。
-
-## 可观测性（`useMcpLogger`）
-
-向客户端流式发送 `notifications/message`，并为该请求捕获一个结构化的宽事件：
-
-```typescript [server/mcp/tools/charge-card.ts]
-import { z } from 'zod'
-
-export default defineMcpTool({
-  description: '扣款',
-  annotations: { destructiveHint: true, idempotentHint: false },
-  inputSchema: {
-    userId: z.string(),
-    amount: z.number().int().positive(),
-  },
-  handler: async ({ userId, amount }) => {
-    const log = useMcpLogger('billing')
-
-    log.set({ billing: { amount } })
-    await log.notify.info({ msg: '开始扣款', amount })
-
-    try {
-      const receipt = await chargeCard(userId, amount)
-      log.event('charge_completed', { receiptId: receipt.id })
-      await log.notify.info({ msg: '扣款成功', receiptId: receipt.id })
-      return `已扣款 ${amount}。收据：${receipt.id}`
-    }
-    catch (err) {
-      log.evlog.error('扣款失败', err as Error)
-      await log.notify.error({ msg: '扣款失败', error: String(err) })
-      throw err // 重新抛出 → 返回为 `isError`
-    }
-  },
-})
-```
-
-宽事件会自动添加标签 `mcp.tool: 'charge-card'`、`mcp.session_id`、`mcp.request_id`、`service: '<env.service>/mcp'`，以及（当中间件设置了这些值时）`user.id` / `session.id`。
-
-## 带会话状态的工具
-
-```typescript [server/mcp/tools/remember.ts]
-import { z } from 'zod'
-
-export default defineMcpTool({
-  description: '为本次会话记住一个事实',
-  inputSchema: {
-    key: z.string().describe('事实键'),
-    value: z.string().describe('事实值'),
-  },
-  handler: async ({ key, value }) => {
-    const session = useMcpSession<{ facts: Record<string, string> }>()
-    const facts = (await session.get('facts')) ?? {}
-    facts[key] = value
-    await session.set('facts', facts)
-    return `已记住 ${Object.keys(facts).length} 条事实。`
-  },
-})
-```
-
-需要在 `nuxt.config.ts` 中启用 `mcp.sessions: true`。
-
-## 另请参阅
-
-- [工具文档](https://mcp-toolkit.nuxt.dev/tools/overview)
-- [Schema、handler 与返回值](https://mcp-toolkit.nuxt.dev/tools/schema-handler)
-- [注解与输入示例](https://mcp-toolkit.nuxt.dev/tools/annotations)
-- [错误与响应缓存](https://mcp-toolkit.nuxt.dev/tools/errors-caching)
-- [分组、文件与动态注册](https://mcp-toolkit.nuxt.dev/tools/groups-organization)
-- [限制可用工具（`X-MCP-Tools`）](https://mcp-toolkit.nuxt.dev/getting-started/connection#limit-available-tools)
+`feedback: true` adds a `send-feedback` tool to every server, appends a hint pointing at it to other tools' unexpected errors, logs each report and calls the `mcp:feedback` Nitro hook with `(report, event)`. Built-in destinations: `webhook` (JSON POST; URL and headers as strings or `{ env: 'NAME' }`, read at request time; the OAuth user and session are left out) and, in code, `send: sentry(Sentry)` from `@nuxtjs/mcp-toolkit/feedback`, which takes the app's own Sentry SDK (Sentry keys its client by SDK version) and calls `captureFeedback` with `mcp.*` tags. The toolkit does not group, deduplicate or open issues: do that in the hook or a downstream tool. For one server or `createMcpHandler`, pass `feedback: true` (or `feedback: false` to override a module default), or pass `feedback()` from `@nuxtjs/mcp-toolkit/feedback` for options and `send` functions. Agents fill `kind` and `summary` (required), `toolName` (`tool_name` also accepted), `impact`, `details`, `suggestion`, `task`; the tool answers `structuredContent` `{ message }` under an `outputSchema`, and is annotated `idempotentHint: false`; the toolkit adds id, time, server, client, OAuth subject, session, trace ID and `tool.exists`. Free text is scrubbed of tokens, credential values, emails, phone numbers, IP addresses, card numbers and US SSNs; a loop guard accepts 60 reports per minute per instance (`limit`). See [agent feedback](https://mcp-toolkit.nuxt.dev/1.x/observability/feedback).

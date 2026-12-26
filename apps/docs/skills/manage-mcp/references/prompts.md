@@ -1,157 +1,112 @@
-# 提示示例
+# Prompts — 1.0
 
-`defineMcpPrompt` 暴露可复用的消息模板，LLM（或用户）可以调用它们。它们会从 `server/mcp/prompts/` 自动发现。
+## Create a prompt without arguments
 
-处理器可以返回完整的 `GetPromptResult`，也可以返回一个**普通字符串**——字符串会被包装成一条用户消息（使用 `role: 'assistant'` 可将其包装为助手消息）。
+```ts [server/mcp/prompts/plan-change.ts]
+import { defineMcpPrompt } from '@nuxtjs/mcp-toolkit/server'
 
-## 简单字符串提示
-
-```typescript [server/mcp/prompts/code-review.ts]
 export default defineMcpPrompt({
-  description: '代码审查助手 — 简洁、可执行的反馈',
-  handler: async () => '你是一名资深审查员。请简洁且给出可执行的建议。',
+  description: 'Plan a careful project change',
+  handler: () => 'Inspect the project, identify the affected behavior, then propose and verify the smallest useful change.',
 })
 ```
 
-## 带参数的提示
+There is no empty schema or schema-library import. The handler may receive the current MCP event as its first argument when it needs verified request context.
 
-```typescript [server/mcp/prompts/review.ts]
+## Create a static prompt in Markdown
+
+When a prompt has no arguments and no server logic, write it as `server/mcp/prompts/<name>.md` instead of a TypeScript file:
+
+```md [server/mcp/prompts/design-system.md]
+---
+name: design_system
+description: Style UI with the design system
+---
+
+Read https://example.com/design.md before you build any UI.
+```
+
+Optional YAML frontmatter accepts only non-empty string `name`, `title`, and `description` fields. Name and title default to the filename as they do for `.ts` prompts. The body after the frontmatter is read at build time, bundled into the server, and returned verbatim as one `user` message. Invalid frontmatter, an unknown key, an empty body, or a duplicate prompt name fails the build with `mcp.INVALID_PROMPT`. Use a `.ts` prompt for arguments, multiple messages, scopes, or request context.
+
+## Validate prompt arguments
+
+```ts [server/mcp/prompts/review-code.ts]
 import { z } from 'zod'
+import { defineMcpPrompt } from '@nuxtjs/mcp-toolkit/server'
 
 export default defineMcpPrompt({
-  description: '生成一份聚焦的代码审查',
-  inputSchema: {
-    language: z.string().describe('编程语言'),
-    focus: z.array(z.enum(['performance', 'security', 'maintainability', 'tests']))
-      .describe('需要关注的领域'),
-  },
-  handler: async ({ language, focus }) =>
-    `审查我的 ${language} 代码。关注以下方面：${focus.join(', ')}。请提供带有示例的具体建议。`,
+  description: 'Review code for correctness and maintainability',
+  inputSchema: z.object({
+    code: z.string().min(1).describe('Code to review'),
+    focus: z.enum(['correctness', 'performance', 'security']).default('correctness'),
+  }),
+  handler: ({ code, focus }) => `Review this code for ${focus}:\n\n${code}`,
 })
 ```
 
-## 使用 `completable()` 的参数自动补全
+Use a complete schema rather than a raw Zod shape. Defaults are applied before the callback. MCP sends prompt arguments as strings, and `inputSchema` coerces string values for primitive fields (`number`, `integer`, `boolean`, `null`) before validation, so `z.number()` and `z.boolean()` work directly.
 
-`completable` 会用一个动态建议源包装 Zod 字段。支持 `prompts/complete` 的客户端（Cursor、Claude Desktop）会在输入界面中显示这些建议：
+## Name the prompt
 
-```typescript [server/mcp/prompts/open-issue.ts]
+Names and titles come from filenames unless explicitly set. A subdirectory supplies an inferred group. Duplicate advertised names within an endpoint fail validation.
+
+A string is a user message. Return explicit messages for an assistant response or a multi-message conversation; the old `role` property is removed. See [arguments and message results](https://mcp-toolkit.nuxt.dev/1.x/core/prompts/define-prompts).
+
+## Choose one argument contract
+
+| Contract | Use |
+| --- | --- |
+| `inputSchema: z.object(...)` | Parse and infer arguments |
+| `arguments: [...]` | Advertise arguments with completion callbacks |
+| Neither | A prompt with no arguments |
+
+With arguments, handlers receive `(args, event)`; without them, handlers receive `event`. The explicit argument-list form gives the handler a `Record<string, string>`. Validate values inside that callback.
+
+## Complete an argument
+
+```ts [server/mcp/prompts/language-guide.ts]
 import { z } from 'zod'
+import { defineMcpPrompt } from '@nuxtjs/mcp-toolkit/server'
+
+const input = z.object({ language: z.enum(['typescript', 'javascript']) })
 
 export default defineMcpPrompt({
-  description: '为项目创建一个 issue',
-  inputSchema: {
-    project: completable(z.string(), async (value) => {
-      const projects = await listProjects()
-      return projects
-        .filter(p => p.toLowerCase().startsWith(value.toLowerCase()))
-        .slice(0, 5)
-    }).describe('项目名称'),
-    severity: z.enum(['low', 'medium', 'high', 'critical']).describe('严重程度'),
+  description: 'Explain conventions for a language',
+  arguments: [{
+    name: 'language',
+    required: true,
+    complete: ({ argument }) => ({
+      values: ['typescript', 'javascript'].filter(value => value.startsWith(argument.value)),
+    }),
+  }],
+  handler: (args) => {
+    const { language } = input.parse(args)
+    return `Explain the project conventions for ${language}.`
   },
-  handler: async ({ project, severity }) =>
-    `为项目 "${project}" 创建一个 ${severity} 级别的 issue。请包含复现步骤和验收标准。`,
 })
 ```
 
-## 文档生成器
+Completion is a suggestion interface. A client can still send another value, so the handler validates the final arguments. The completion callback receives the current argument, previously resolved arguments, and the request event. Required scopes gate completion as well as prompt expansion.
 
-```typescript [server/mcp/prompts/api-docs.ts]
+## Return multiple messages
+
+```ts [server/mcp/prompts/review-conversation.ts]
 import { z } from 'zod'
+import { defineMcpPrompt } from '@nuxtjs/mcp-toolkit/server'
 
 export default defineMcpPrompt({
-  description: '生成 API 文档',
-  inputSchema: {
-    apiType: z.enum(['REST', 'GraphQL', 'gRPC']).describe('API 类型'),
-    includeExamples: z.boolean().default(true).describe('包含代码示例'),
-  },
-  handler: async ({ apiType, includeExamples }) => `为这个 ${apiType} API 生成文档。
-${includeExamples ? '包含实用的代码示例。' : ''}
-
-格式：
-- 概览
-- 端点 / 操作
-- 请求 / 响应模式
-- 错误处理
-${includeExamples ? '- 使用示例' : ''}`,
-})
-```
-
-## 多消息提示（完整 `GetPromptResult`）
-
-当你需要不止一条消息时——例如，一个结构化的 user → assistant 脚手架——请返回完整结构：
-
-```typescript [server/mcp/prompts/debug.ts]
-import { z } from 'zod'
-
-export default defineMcpPrompt({
-  description: '结构化调试会话',
-  inputSchema: {
-    issue: z.string().describe('问题描述'),
-    environment: z.enum(['development', 'staging', 'production']).describe('环境'),
-  },
-  handler: async ({ issue, environment }) => ({
+  description: 'Prepare a focused code review conversation',
+  inputSchema: z.object({ code: z.string() }),
+  handler: ({ code }) => ({
+    description: 'A correctness review',
     messages: [
-      {
-        role: 'user',
-        content: {
-          type: 'text',
-          text: `我正在调试 ${environment} 中的一个问题：\n\n${issue}\n\n请帮助我识别根本原因，建议调试步骤，并推荐修复方案。${
-            environment === 'production' ? ' 优先考虑快速见效的方案以尽量减少停机时间。' : ''
-          }`,
-        },
-      },
-      {
-        role: 'assistant',
-        content: {
-          type: 'text',
-          text: '我将系统地分析这个问题。让我先把这些症状映射到可能的原因：',
-        },
-      },
+      { role: 'assistant', content: { type: 'text', text: 'I will review correctness and explain concrete issues.' } },
+      { role: 'user', content: { type: 'text', text: code } },
     ],
   }),
 })
 ```
 
-::callout{icon="i-lucide-info" color="info"}
-MCP 规范只允许 `'user'` 和 `'assistant'` 角色。请将系统指令放在用户消息文本中。
-::
+MCP prompt messages use user and assistant roles. Put reusable instructions into the message text; a prompt definition does not add a system-role shortcut. Resources may be embedded through the protocol's supported content shapes.
 
-## 字符串返回的默认角色
-
-```typescript [server/mcp/prompts/persona.ts]
-export default defineMcpPrompt({
-  description: '助手角色',
-  role: 'assistant', // 字符串返回会被包装为助手消息
-  handler: async () => '我是一个资深后端工程师。来问我关于分布式系统的问题吧。',
-})
-```
-
-## 条件可见性（`enabled`）
-
-```typescript [server/mcp/prompts/admin-help.ts]
-export default defineMcpPrompt({
-  description: '管理员操作手册',
-  enabled: event => Boolean(event.context.user?.isAdmin),
-  handler: async () => '你正在查看管理员操作手册。请精确并引用准确的 CLI 命令。',
-})
-```
-
-## 分组与标签
-
-会从子文件夹自动推断——`server/mcp/prompts/onboarding/welcome.ts` → `group: 'onboarding'`。也可以显式覆盖：
-
-```typescript
-export default defineMcpPrompt({
-  group: 'onboarding',
-  tags: ['public', 'first-run'],
-  description: '欢迎消息',
-  handler: async () => '欢迎！以下是你可以做的事情…',
-})
-```
-
-## 另请参阅
-
-- [提示文档](https://mcp-toolkit.nuxt.dev/prompts/overview)
-- [编写与结构](https://mcp-toolkit.nuxt.dev/prompts/authoring)
-- [输入、处理器与消息](https://mcp-toolkit.nuxt.dev/prompts/input-handler-messages)
-- [模式与高级用法](https://mcp-toolkit.nuxt.dev/prompts/patterns-advanced)
+Prompts have no tool-style `isError` result. Throw an appropriate public error when expansion fails, and keep private diagnostics in your server logger.
