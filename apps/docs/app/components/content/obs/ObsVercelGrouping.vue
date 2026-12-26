@@ -59,18 +59,18 @@ const max = Math.max(...groupings.flatMap(grouping => grouping.groups.map(group 
 <template>
   <figure
     class="my-6 border border-default bg-default not-prose"
-    aria-label="Sample MCP calls grouped by the attributes Vercel MCP observability reads"
+    aria-label="根据 Vercel MCP 可观测性读取的属性分组的 MCP 调用示例"
   >
     <div class="flex items-center justify-between gap-2 border-b border-default bg-muted/40 px-4 py-2">
-      <span class="font-mono text-xs font-medium text-highlighted">{{ calls.length }} sample calls</span>
-      <span class="font-mono text-[11px] text-dimmed">Group by</span>
+      <span class="font-mono text-xs font-medium text-highlighted">{{ calls.length }} 次示例调用</span>
+      <span class="font-mono text-[11px] text-dimmed">分组依据</span>
     </div>
 
     <div class="p-4">
       <div
         class="flex flex-wrap gap-1.5"
         role="tablist"
-        aria-label="Attributes"
+        aria-label="属性"
       >
         <button
           v-for="dimension in dimensions"
@@ -132,7 +132,7 @@ const max = Math.max(...groupings.flatMap(grouping => grouping.groups.map(group 
 
       <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-dimmed">
         <span class="flex items-center gap-1.5"><span class="size-1.5 rounded-full bg-primary" />success, input_required</span>
-        <span class="flex items-center gap-1.5"><span class="size-1.5 rounded-full bg-warning" />request_error (the client's mistake)</span>
+        <span class="flex items-center gap-1.5"><span class="size-1.5 rounded-full bg-warning" />request_error（客户端错误）</span>
         <span class="flex items-center gap-1.5"><span class="size-1.5 rounded-full bg-error" />tool_error, execution_failure</span>
       </div>
     </div>

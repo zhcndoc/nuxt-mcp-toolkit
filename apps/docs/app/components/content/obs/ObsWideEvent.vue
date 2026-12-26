@@ -10,9 +10,9 @@ interface Line {
 }
 
 const sources: { id: Source, label: string, summary: string }[] = [
-  { id: 'toolkit', label: 'Toolkit', summary: 'MCP fields the toolkit adds to every MCP request, named after the OpenTelemetry MCP semantic conventions.' },
-  { id: 'tool', label: 'Your tool', summary: 'Fields the tool set with useLogger(event), and the why it passed to createError. They land on the same event.' },
-  { id: 'evlog', label: 'evlog', summary: 'What evlog records for any HTTP request. A thrown error raises the level to error.' },
+  { id: 'toolkit', label: '工具包', summary: '工具包会为每个 MCP 请求添加 MCP 字段，字段名遵循 OpenTelemetry MCP 语义约定。' },
+  { id: 'tool', label: '您的工具', summary: '工具通过 useLogger(event) 设置的字段，以及传给 createError 的 why。它们会记录在同一条事件中。' },
+  { id: 'evlog', label: 'evlog', summary: 'evlog 为所有 HTTP 请求记录的内容。抛出错误时，日志级别会提升到 error。' },
 ]
 
 const lines: Line[] = [
@@ -38,18 +38,18 @@ const selectedId = ref<Source>('toolkit')
 <template>
   <figure
     class="my-6 border border-default bg-default not-prose"
-    aria-label="Where each field of an evlog wide event for an MCP call comes from"
+    aria-label="MCP 调用的 evlog 宽事件中各字段的来源"
   >
     <div class="flex items-center justify-between gap-2 border-b border-default bg-muted/40 px-4 py-2">
-      <span class="font-mono text-xs font-medium text-highlighted">Wide event for tools/call refund</span>
-      <span class="font-mono text-[11px] text-dimmed">Select a source</span>
+      <span class="font-mono text-xs font-medium text-highlighted">tools/call refund 的宽事件</span>
+      <span class="font-mono text-[11px] text-dimmed">选择来源</span>
     </div>
 
     <div class="p-4">
       <div
         class="flex flex-wrap gap-1.5"
         role="tablist"
-        aria-label="Field sources"
+        aria-label="字段来源"
       >
         <button
           v-for="source in sources"

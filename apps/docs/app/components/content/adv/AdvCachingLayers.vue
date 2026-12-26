@@ -17,9 +17,9 @@ interface ModeConfig {
 const modes: ModeConfig[] = [
   {
     id: 'miss',
-    label: 'Cache miss',
-    unit: 'Full path',
-    caption: 'The request passes auth, runs the handler, misses Nitro cache, fetches upstream data, validates it, and stores it for maxAge seconds.',
+    label: '缓存未命中',
+    unit: '完整流程',
+    caption: '请求通过身份验证，运行处理程序，未命中 Nitro 缓存，获取并验证上游数据，再按 maxAge 指定的秒数缓存数据。',
     clientHit: false,
     reachesServer: true,
     hitsNitroCache: false,
@@ -27,9 +27,9 @@ const modes: ModeConfig[] = [
   },
   {
     id: 'nitro-hit',
-    label: 'Nitro cache hit',
+    label: '命中 Nitro 缓存',
     unit: 'maxAge (s)',
-    caption: 'Auth, scopes, and outputSchema validation still run on every call. Only the cached work inside defineCachedFunction is reused.',
+    caption: '每次调用仍会执行身份验证、作用域检查和 outputSchema 验证。只有 defineCachedFunction 内部缓存的结果会被复用。',
     clientHit: false,
     reachesServer: true,
     hitsNitroCache: true,
@@ -37,9 +37,9 @@ const modes: ModeConfig[] = [
   },
   {
     id: 'client-hit',
-    label: 'Client hint hit',
+    label: '命中客户端缓存',
     unit: 'ttlMs (ms)',
-    caption: 'For resources advertising cache: { ttlMs, cacheScope }, supporting modern clients reuse the previous read locally without calling your server.',
+    caption: '如果资源公布了 cache: { ttlMs, cacheScope }，支持此功能的新版客户端会在本地复用上一次的读取结果，无需调用服务器。',
     clientHit: true,
     reachesServer: false,
     hitsNitroCache: false,
@@ -54,13 +54,13 @@ const current = computed(() => modes.find(m => m.id === activeMode.value) ?? mod
 <template>
   <figure
     class="my-6 border border-default bg-default not-prose"
-    aria-label="Comparison of client-side MCP cache hints and server-side Nitro cached functions"
+    aria-label="客户端 MCP 缓存提示与服务器端 Nitro 缓存函数对比"
   >
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-default bg-muted/40 px-4 py-2.5">
       <div
         class="flex flex-wrap items-center gap-1"
         role="tablist"
-        aria-label="Caching scenario"
+        aria-label="缓存场景"
       >
         <button
           v-for="mode in modes"
@@ -103,12 +103,12 @@ const current = computed(() => modes.find(m => m.id === activeMode.value) ?? mod
             class="whitespace-nowrap font-mono text-[10px] uppercase"
             :class="current.clientHit ? 'text-primary' : 'text-dimmed'"
           >
-            {{ current.clientHit ? 'Reused' : 'Calls' }}
+            {{ current.clientHit ? '已复用' : '发起调用' }}
           </span>
         </div>
         <div>
           <div class="font-mono text-xs font-medium text-highlighted">
-            MCP Client
+            MCP 客户端
           </div>
           <p class="mt-1 font-mono text-[11px] text-muted">
             cache.ttlMs (ms)
@@ -132,15 +132,15 @@ const current = computed(() => modes.find(m => m.id === activeMode.value) ?? mod
             class="whitespace-nowrap font-mono text-[10px] uppercase"
             :class="current.reachesServer ? 'text-primary' : 'text-dimmed'"
           >
-            {{ current.reachesServer ? 'Verified' : 'Skipped' }}
+            {{ current.reachesServer ? '已验证' : '已跳过' }}
           </span>
         </div>
         <div>
           <div class="font-mono text-xs font-medium text-highlighted">
-            Auth &amp; schema
+            身份验证与模式
           </div>
           <p class="mt-1 text-[11px] text-muted">
-            {{ current.reachesServer ? 'Every request' : 'Not reached' }}
+            {{ current.reachesServer ? '每次请求' : '未到达' }}
           </p>
         </div>
       </div>
@@ -163,12 +163,12 @@ const current = computed(() => modes.find(m => m.id === activeMode.value) ?? mod
             class="whitespace-nowrap font-mono text-[10px] uppercase"
             :class="current.hitsNitroCache ? 'text-primary' : 'text-dimmed'"
           >
-            {{ current.hitsNitroCache ? 'Hit' : current.reachesServer ? 'Miss' : 'Skipped' }}
+            {{ current.hitsNitroCache ? '命中' : current.reachesServer ? '未命中' : '已跳过' }}
           </span>
         </div>
         <div>
           <div class="font-mono text-xs font-medium text-highlighted">
-            Nitro cache
+            Nitro 缓存
           </div>
           <p class="mt-1 font-mono text-[11px] text-muted">
             maxAge (s)
@@ -192,15 +192,15 @@ const current = computed(() => modes.find(m => m.id === activeMode.value) ?? mod
             class="whitespace-nowrap font-mono text-[10px] uppercase"
             :class="current.callsUpstream ? 'text-primary' : 'text-dimmed'"
           >
-            {{ current.callsUpstream ? 'Fetched' : 'Skipped' }}
+            {{ current.callsUpstream ? '已获取' : '已跳过' }}
           </span>
         </div>
         <div>
           <div class="font-mono text-xs font-medium text-highlighted">
-            Upstream / DB
+            上游 / 数据库
           </div>
           <p class="mt-1 text-[11px] text-muted">
-            {{ current.callsUpstream ? 'Parsed first' : 'Protected' }}
+            {{ current.callsUpstream ? '先解析' : '已保护' }}
           </p>
         </div>
       </div>

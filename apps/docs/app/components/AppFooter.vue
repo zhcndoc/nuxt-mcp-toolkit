@@ -6,32 +6,32 @@ const { copy, copied } = useClipboard()
 
 const columns = [
   {
-    title: 'Documentation',
+    title: '文档',
     links: [
-      { label: 'Getting Started', to: '/1.x/getting-started/installation' },
-      { label: 'Define Tools', to: '/1.x/core/tools/define-tools' },
-      { label: 'Servers & Composition', to: '/1.x/servers/overview' },
-      { label: 'OAuth 2.1 & Scopes', to: '/1.x/authentication/overview' },
-      { label: 'Migrate from 0.x', to: '/1.x/getting-started/migration' },
+      { label: '开始使用', to: '/1.x/getting-started/installation' },
+      { label: '定义工具', to: '/1.x/core/tools/define-tools' },
+      { label: '服务器与组合', to: '/1.x/servers/overview' },
+      { label: 'OAuth 2.1 与作用域', to: '/1.x/authentication/overview' },
+      { label: '从 0.x 迁移', to: '/1.x/getting-started/migration' },
     ],
   },
   {
-    title: 'Ecosystem',
+    title: '生态系统',
     links: [
       { label: '@nuxtjs/mcp-toolkit', to: 'https://www.npmjs.com/package/@nuxtjs/mcp-toolkit', external: true },
       { label: 'nitro-mcp-toolkit', to: 'https://www.npmjs.com/package/nitro-mcp-toolkit', external: true },
-      { label: 'Agent Skills', to: '/1.x/getting-started/agent-skills' },
-      { label: 'DevTools Inspector', to: '/1.x/getting-started/inspector' },
+      { label: '智能体技能', to: '/1.x/getting-started/agent-skills' },
+      { label: 'DevTools 检查器', to: '/1.x/getting-started/inspector' },
       { label: 'llms-full.txt', to: '/llms-full.txt', external: true },
     ],
   },
   {
-    title: 'Community',
+    title: '社区',
     links: [
       { label: 'GitHub', to: 'https://github.com/nuxt-modules/mcp-toolkit', external: true },
-      { label: 'Releases', to: 'https://github.com/nuxt-modules/mcp-toolkit/releases', external: true },
+      { label: '版本发布', to: 'https://github.com/nuxt-modules/mcp-toolkit/releases', external: true },
       { label: 'Nuxt Discord', to: 'https://discord.com/invite/ps2h6QT', external: true },
-      { label: 'MCP Specification', to: 'https://modelcontextprotocol.io', external: true },
+      { label: 'MCP 规范', to: 'https://modelcontextprotocol.io', external: true },
     ],
   },
 ] as const
@@ -60,18 +60,18 @@ const socials = [
           </NuxtLink>
 
           <p class="text-sm text-muted max-w-sm leading-relaxed">
-            Typed Model Context Protocol servers for Nuxt &amp; Nitro. Auto-discovered tools, OAuth 2.1, and built-in DevTools.
+            为 Nuxt 和 Nitro 提供类型安全的模型上下文协议服务器，支持自动发现工具、OAuth 2.1 和内置开发工具。
           </p>
 
           <div class="pt-1">
             <button
               type="button"
               class="group inline-flex items-center gap-2.5 border border-default bg-muted/25 px-3 py-1.5 font-mono text-xs text-muted hover:border-primary/50 hover:text-highlighted transition-colors motion-reduce:transition-none cursor-copy focus-visible:outline-2 focus-visible:outline-primary"
-              :aria-label="copied ? 'Copied live MCP endpoint' : `Copy live MCP endpoint: ${MCP_ENDPOINT}`"
+              :aria-label="copied ? '已复制在线 MCP 端点' : `复制在线 MCP 端点：${MCP_ENDPOINT}`"
               @click="copy(MCP_ENDPOINT)"
             >
               <span class="size-1.5 bg-primary lp-beacon" />
-              <span>{{ copied ? 'Copied mcp-toolkit.nuxt.dev/mcp' : 'mcp-toolkit.nuxt.dev/mcp' }}</span>
+              <span>{{ copied ? '已复制 mcp-toolkit.nuxt.dev/mcp' : 'mcp-toolkit.nuxt.dev/mcp' }}</span>
               <UIcon
                 :name="copied ? 'i-lucide-check' : 'i-lucide-copy'"
                 class="size-3.5 opacity-60 group-hover:opacity-100"
@@ -118,20 +118,21 @@ const socials = [
     <div class="border-t border-default">
       <UContainer class="py-5 flex flex-wrap items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
-          <span>MIT License · © {{ new Date().getFullYear() }} Nuxt MCP Toolkit</span>
+          <AppFooterLeft />
+          <span>MIT 许可证 · © {{ new Date().getFullYear() }} Nuxt MCP Toolkit</span>
           <span class="hidden sm:inline text-default">·</span>
           <div class="flex items-center gap-3 font-mono text-[11px]">
             <NuxtLink
               to="/0.x/getting-started/introduction"
               class="hover:text-highlighted transition-colors"
             >
-              0.x docs
+              0.x 文档
             </NuxtLink>
             <NuxtLink
               to="/1.x/getting-started/introduction"
               class="hover:text-highlighted transition-colors"
             >
-              1.x beta
+              1.x 测试版
             </NuxtLink>
           </div>
         </div>

@@ -21,7 +21,7 @@ OUTPUT: Returns a structured list with:
 - description: Brief summary of page content
 - url: Full URL for reference`,
   inputSchema: z.object({
-    version: z.string().refine(slug => DOCS_VERSIONS.some(v => v.slug === slug), 'Unknown documentation version').default(DEFAULT_DOCS_VERSION.slug).describe(`Documentation version: ${DOCS_VERSIONS.map(v => `${v.slug} (npm @${v.distTag})`).join(', ')}`),
+    version: z.string().refine(slug => DOCS_VERSIONS.some(v => v.slug === slug), '未知的文档版本').default(DEFAULT_DOCS_VERSION.slug).describe(`文档版本：${DOCS_VERSIONS.map(v => `${v.slug} (npm @${v.distTag})`).join(', ')}`),
   }),
   handler: async ({ version }) => {
     const event = useEvent()

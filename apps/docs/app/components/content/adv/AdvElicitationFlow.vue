@@ -16,32 +16,32 @@ const steps: ElicitationStep[] = [
   {
     id: 'round-1',
     badge: '01',
-    label: 'First call',
+    label: '首次调用',
     direction: 'client-to-server',
     payload: 'tools/call { name: "welcome", arguments: {} }',
-    clientState: 'Sends call without optional name argument',
-    serverState: 'Runs handler from top → name is missing → returns inputRequired + optional sealed requestState',
-    summary: 'The handler returns immediately and exits. Nothing waits or holds memory on the server.',
+    clientState: '发起调用时不传可选的 name 参数',
+    serverState: '从头运行处理程序 → 缺少 name → 返回 inputRequired 和可选的已封装 requestState',
+    summary: '处理程序立即返回并退出。服务器上没有等待中的任务，也无需为此占用内存。',
   },
   {
     id: 'prompt-user',
     badge: '02',
-    label: 'User answers',
+    label: '用户作答',
     direction: 'client-local',
-    payload: 'Client form → { action: "accept", content: { name: "Ada" } }',
-    clientState: 'Renders the schema form (or opens URL) and collects the user\'s answer',
-    serverState: 'Idle — stateless between rounds',
-    summary: 'The MCP client owns the UI interaction. The user can accept, decline, or cancel.',
+    payload: '客户端表单 → { action: "accept", content: { name: "Ada" } }',
+    clientState: '渲染根据模式生成的表单（或打开 URL），收集用户的回答',
+    serverState: '空闲，两轮之间不保存状态',
+    summary: 'MCP 客户端负责界面交互。用户可以接受、拒绝或取消。',
   },
   {
     id: 'round-2',
     badge: '03',
-    label: 'Retry from start',
+    label: '从头重试',
     direction: 'client-to-server',
-    payload: 'tools/call + inputResponses (+ echoed requestState)',
-    clientState: 'Retries the same tool call with the answer attached',
-    serverState: 'Runs handler from top → validates getElicitedContent() → returns "Hello Ada!"',
-    summary: 'Your handler runs again from line 1, checks responses first, and returns the final tool result.',
+    payload: 'tools/call + inputResponses（可附带回传的 requestState）',
+    clientState: '附上回答，重试相同的工具调用',
+    serverState: '从头运行处理程序 → 验证 getElicitedContent() → 返回 "Hello Ada!"',
+    summary: '处理程序从第 1 行重新运行，先检查回答，再返回最终的工具结果。',
   },
 ]
 
@@ -91,13 +91,13 @@ onBeforeUnmount(() => {
 <template>
   <figure
     class="my-6 border border-default bg-default not-prose"
-    aria-label="Stateless multi-round-trip elicitation flow"
+    aria-label="无状态的多轮用户输入流程"
   >
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-default bg-muted/40 px-4 py-2.5">
       <div
         class="flex flex-wrap items-center gap-1"
         role="tablist"
-        aria-label="Elicitation round steps"
+        aria-label="请求用户输入的各轮步骤"
       >
         <button
           v-for="(step, index) in steps"
@@ -126,7 +126,7 @@ onBeforeUnmount(() => {
           :name="isPlaying ? 'i-lucide-pause' : 'i-lucide-play'"
           class="size-3"
         />
-        <span>{{ isPlaying ? 'Pause' : 'Auto-play' }}</span>
+        <span>{{ isPlaying ? '暂停' : '自动播放' }}</span>
       </button>
     </div>
 
@@ -143,10 +143,10 @@ onBeforeUnmount(() => {
               name="i-lucide-laptop"
               class="size-3.5 text-primary"
             />
-            MCP Client
+            MCP 客户端
           </span>
           <span class="font-mono text-[10px] uppercase tracking-wider text-dimmed">
-            {{ activeStep.direction === 'client-local' ? 'Prompting user' : 'Caller' }}
+            {{ activeStep.direction === 'client-local' ? '等待用户输入' : '调用方' }}
           </span>
         </div>
         <p class="grid mt-2.5 text-xs leading-relaxed text-default">
@@ -181,7 +181,7 @@ onBeforeUnmount(() => {
                 name="i-lucide-user"
                 class="size-3 text-primary"
               />
-              No server request
+              无服务器请求
             </span>
           </template>
           <template v-else>
@@ -211,10 +211,10 @@ onBeforeUnmount(() => {
               name="i-lucide-server"
               class="size-3.5 text-primary"
             />
-            Nuxt Handler
+            Nuxt 处理程序
           </span>
           <span class="font-mono text-[10px] uppercase tracking-wider text-dimmed">
-            {{ activeStep.direction === 'client-local' ? 'Idle' : 'Stateless' }}
+            {{ activeStep.direction === 'client-local' ? '空闲' : '无状态' }}
           </span>
         </div>
         <p class="grid mt-2.5 text-xs leading-relaxed text-default">

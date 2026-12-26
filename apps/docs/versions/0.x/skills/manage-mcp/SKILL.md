@@ -471,7 +471,7 @@ See [middleware patterns →](./references/middleware.md).
 
 ## Nitro Runtime Hooks
 
-Three per-request Nitro hooks fire during the MCP request lifecycle. Subscribe from a `server/plugins/*.ts` plugin to mutate the resolved config, reach the SDK `McpServer` instance, or observe tool calls from anywhere — no need to own a `defineMcpHandler`. Listeners that throw are logged and the request continues.
+在 MCP 请求的生命周期内，会针对每个请求触发三个 Nitro 钩子。通过 `server/plugins/*.ts` 插件订阅后，可从任意位置修改已解析的配置、访问 SDK 的 `McpServer` 实例或观察工具调用，无需拥有自己的 `defineMcpHandler`。监听器抛出的异常会记录到日志中，请求会继续处理。
 
 ```
 defineMcpHandler middleware → mcp:config:resolved → X-MCP-Tools allowlist → createMcpServer → mcp:server:created → transport → mcp:tool:called
@@ -509,9 +509,9 @@ export default defineNitroPlugin((nitroApp) => {
 })
 ```
 
-### `mcp:tool:called` — observe tool calls
+### `mcp:tool:called` — 观察工具调用
 
-Fires once per `tools/call` after the tool settles, cache hits included. Thrown errors are already `isError` results. Use it for usage metrics, latency, or audit logs.
+每次 `tools/call` 在工具结束后触发一次，包含缓存命中的情况。抛出的错误已转换为 `isError` 结果。可用于收集用量指标、统计延迟或记录审计日志。
 
 ```typescript [server/plugins/mcp-metrics.ts]
 import { metric } from '@vercel/functions'
@@ -704,7 +704,7 @@ const { data, sendPrompt } = useMcpApp<{ swatches: { name: string, hex: string }
 
 每个 SFC 都会生成一个工具、一个位于 `ui://mcp-app/<name>` 的 UI 资源，以及一个单文件 HTML 包。handler 在服务端运行；主机会从 `ui://` 资源读取 HTML，并将 `structuredContent` 推送到 iframe。
 
-`useMcpApp<T>()` exposes `data`, `meta`, `loading`, `error`, `hostContext`, `hostCapabilities`, `callTool(name, params)`, `sendPrompt(prompt)`, `openLink(url)`, `requestDisplayMode(mode)`, `updateModelContext(params)`, and `downloadFile(contents)`.
+`useMcpApp<T>()` 公开 `data`、`meta`、`loading`、`error`、`hostContext`、`hostCapabilities`、`callTool(name, params)`、`sendPrompt(prompt)`、`openLink(url)`、`requestDisplayMode(mode)`、`updateModelContext(params)` 和 `downloadFile(contents)`。
 
 CSP is strict by default — opt extra origins in:
 
@@ -880,7 +880,7 @@ Should return a JSON-RPC response. If `404`, check `mcp.enabled !== false` and `
 
 ### `useEvent()` / `useMcpServer()` / `useMcpSession()` throws "no async context"
 
-Add `nitro.experimental.asyncContext: true` to `nuxt.config.ts`. These composables read the current event from Nitro's async-local storage, which only works when `asyncContext` is on.
+将 `nitro.experimental.asyncContext: true` 添加到 `nuxt.config.ts`。这些组合式函数从 Nitro 的异步本地存储中读取当前事件，只有开启 `asyncContext` 时才会生效。
 
 If your IDE / `vue-tsc` infers `Promise<…>` for one of these (a known auto-import quirk), `await` the call defensively — runtime works either way: `const mcp = await useMcpServer()`.
 
@@ -990,9 +990,9 @@ export default defineNuxtConfig({
 })
 ```
 
-### Server-Side API
+### 服务器端 API
 
-Auto-imported unless marked otherwise; everything is also exported from `@nuxtjs/mcp-toolkit/server`.
+除非另有标注，否则会自动导入。所有内容也都从 `@nuxtjs/mcp-toolkit/server` 导出。
 
 | Helper | Purpose |
 | --- | --- |
@@ -1008,8 +1008,8 @@ Auto-imported unless marked otherwise; everything is also exported from `@nuxtjs
 | `useMcpElicitation()` | Form / URL / confirm prompts to the client. |
 | `useMcpApp<T>()` (in MCP App SFCs) | Reactive `data` + `callTool` / `sendPrompt` bridge. |
 | `listMcpTools` / `listMcpResources` / `listMcpPrompts` / `listMcpDefinitions` | JSON-friendly summaries (catalog endpoints). |
-| `getMcpTools` / `getMcpResources` / `getMcpPrompts` | Raw definitions (feed back into a handler). Import from `@nuxtjs/mcp-toolkit/server`. |
-| `getSdkServer` | Reach the low-level SDK `Server` from an `McpServer` (advanced). Import from `@nuxtjs/mcp-toolkit/server`. |
+| `getMcpTools` / `getMcpResources` / `getMcpPrompts` | 原始定义（可传回处理程序）。从 `@nuxtjs/mcp-toolkit/server` 导入。 |
+| `getSdkServer` | 从 `McpServer` 访问底层 SDK 的 `Server`（高级用法）。从 `@nuxtjs/mcp-toolkit/server` 导入。 |
 
 ### Nitro Hooks
 
@@ -1017,7 +1017,7 @@ Auto-imported unless marked otherwise; everything is also exported from `@nuxtjs
 | --- | --- |
 | `mcp:config:resolved` | 每个请求触发一次，在动态解析器之后运行；可修改 `config.tools / resources / prompts / instructions / icons / name`。此 hook 执行后才会应用 `X-MCP-Tools`。 |
 | `mcp:server:created` | Per request, after every definition is registered — call `server.registerTool(...)`, `getSdkServer(server).setRequestHandler(...)`, etc. |
-| `mcp:tool:called` | Per tool call, after it settles (cache hits included) — receives `name`, `result`, `durationMs`, `event`. |
+| `mcp:tool:called` | 每次工具调用结束后触发（包括缓存命中），接收 `name`、`result`、`durationMs`、`event`。 |
 
 ### Debug
 

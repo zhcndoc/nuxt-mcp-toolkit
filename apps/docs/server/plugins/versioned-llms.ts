@@ -33,7 +33,7 @@ export default defineNitroPlugin((nitroApp) => {
     if (!sets) return
     sets.links = DOCS_VERSIONS.toSorted((a, b) => Number(a.prerelease) - Number(b.prerelease)).map(version => ({
       title: `Nuxt MCP Toolkit ${version.label}${version.prerelease ? ' (beta)' : ''}`,
-      description: `Every page of the ${version.label} documentation (\`@nuxtjs/mcp-toolkit@${version.distTag}\`) in one file.${version.slug === DEFAULT_DOCS_VERSION.slug ? ' Also served at /llms-full.txt.' : ''}`,
+      description: `一份文件包含 ${version.label} 的全部文档（\`@nuxtjs/mcp-toolkit@${version.distTag}\`）。${version.slug === DEFAULT_DOCS_VERSION.slug ? '也可通过 /llms-full.txt 获取。' : ''}`,
       href: `${options.domain}/${version.slug}/llms-full.txt`,
     }))
   })

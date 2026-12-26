@@ -17,7 +17,7 @@ const samples: TemplateSample[] = [
     completions: ['installation'],
     status: 'ok',
     result: '"Install the module and add it to nuxt.config.ts."',
-    note: 'Matches docs://guides/{slug}, extracts { slug: "installation" }, and returns a text entry.',
+    note: '匹配 docs://guides/{slug}，提取 { slug: "installation" }，并返回一个文本条目。',
   },
   {
     id: 'caching',
@@ -26,7 +26,7 @@ const samples: TemplateSample[] = [
     completions: ['caching'],
     status: 'ok',
     result: '"Cache application work with Nitro cached functions."',
-    note: 'Matches docs://guides/{slug}, extracts { slug: "caching" }, and returns a text entry.',
+    note: '匹配 docs://guides/{slug}，提取 { slug: "caching" }，并返回一个文本条目。',
   },
   {
     id: 'unknown',
@@ -35,7 +35,7 @@ const samples: TemplateSample[] = [
     completions: [],
     status: 'error',
     result: 'Error: Guide not found',
-    note: 'Clients can request any matching URI. Validate every variable in the handler and throw when missing.',
+    note: '客户端可以请求任何匹配的 URI。请在处理程序中验证所有变量，找不到内容时抛出错误。',
   },
 ]
 
@@ -46,7 +46,7 @@ const current = computed(() => samples[activeIndex.value]!)
 <template>
   <figure
     class="not-prose my-8 border border-default bg-default"
-    aria-label="RFC 6570 resource template matching and completion flow"
+    aria-label="RFC 6570 资源模板的匹配和补全流程"
   >
     <div class="flex flex-wrap items-center justify-between gap-x-4 border-b border-default px-4">
       <div class="flex items-center gap-2 py-2.5 font-mono text-xs">
@@ -59,7 +59,7 @@ const current = computed(() => samples[activeIndex.value]!)
       <div
         class="flex flex-wrap items-center gap-1"
         role="tablist"
-        aria-label="Sample template slugs"
+        aria-label="示例模板的短名称"
       >
         <button
           v-for="(sample, index) in samples"
@@ -81,7 +81,7 @@ const current = computed(() => samples[activeIndex.value]!)
     <div class="grid grid-cols-1 divide-y divide-default md:grid-cols-3 md:divide-x md:divide-y-0">
       <div class="p-5">
         <div class="mb-3 flex items-center justify-between text-xs">
-          <span class="font-medium text-default">1. Autocomplete</span>
+          <span class="font-medium text-default">1. 自动补全</span>
           <span class="font-mono text-[11px] text-muted">complete()</span>
         </div>
         <div class="space-y-2 font-mono text-xs">
@@ -104,12 +104,12 @@ const current = computed(() => samples[activeIndex.value]!)
 
       <div class="p-5">
         <div class="mb-3 flex items-center justify-between text-xs">
-          <span class="font-medium text-default">2. Extract</span>
+          <span class="font-medium text-default">2. 提取</span>
           <span class="font-mono text-[11px] text-muted">RFC 6570</span>
         </div>
         <div class="space-y-2 font-mono text-xs">
           <div class="text-muted">
-            pattern: <span class="text-default">/{slug}</span>
+            模式： <span class="text-default">/{slug}</span>
           </div>
           <div class="text-highlighted">
             { slug: <span :class="current.status === 'ok' ? 'text-primary' : 'text-red-600 dark:text-red-400'">"{{ current.slug }}"</span> }
@@ -119,7 +119,7 @@ const current = computed(() => samples[activeIndex.value]!)
 
       <div class="bg-elevated/30 p-5">
         <div class="mb-3 flex items-center justify-between text-xs">
-          <span class="font-medium text-default">3. Read</span>
+          <span class="font-medium text-default">3. 读取</span>
           <span class="flex items-center gap-1.5 font-mono text-[11px]">
             <span
               class="size-1.5 rounded-full"

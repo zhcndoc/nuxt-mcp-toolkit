@@ -12,38 +12,38 @@ interface Gate {
 const gates: Gate[] = [
   {
     step: 1,
-    title: 'Authentication',
+    title: '身份验证',
     option: 'oauth / auth',
-    question: 'Is this a valid caller for this server?',
-    where: 'server/mcp/index.ts (or nuxt.config.ts)',
-    onRefusal: '401 Unauthorized with WWW-Authenticate challenge',
+    question: '调用方是否持有本服务器认可的有效凭据？',
+    where: 'server/mcp/index.ts（或 nuxt.config.ts）',
+    onRefusal: '401 Unauthorized，附带 WWW-Authenticate 质询',
     statusBadge: '401',
   },
   {
     step: 2,
-    title: 'Server policy',
+    title: '服务器策略',
     option: 'authorize',
-    question: 'May this verified person use this server at all?',
+    question: '这位已验证的用户是否有权使用此服务器？',
     where: 'defineMcpServer({ oauth, authorize })',
-    onRefusal: '403 Forbidden with no challenge (client stops retrying)',
+    onRefusal: '403 Forbidden，不附带质询（客户端停止重试）',
     statusBadge: '403',
   },
   {
     step: 3,
-    title: 'Definition scopes',
+    title: '定义作用域',
     option: 'scopes',
-    question: 'Does the token grant access to this tool, resource, or prompt?',
+    question: '令牌是否授予访问此工具、资源或提示词的权限？',
     where: 'defineMcpTool / Resource / Prompt ({ scopes })',
-    onRefusal: '403 insufficient_scope + JSON-RPC -32003 (200 stream on 2025 revision)',
+    onRefusal: '403 insufficient_scope + JSON-RPC -32003（2025 年版协议中使用 200 响应流）',
     statusBadge: '-32003',
   },
   {
     step: 4,
-    title: 'Service ownership',
-    option: 'your service',
-    question: 'Which records belong to this user or tenant?',
-    where: 'server/services/* using event.context.oauth.sub',
-    onRefusal: 'Filtered query results or application error',
+    title: '服务所有权检查',
+    option: '您的服务',
+    question: '哪些记录属于该用户或租户？',
+    where: 'server/services/* 中使用 event.context.oauth.sub',
+    onRefusal: '筛选后的查询结果或应用错误',
     statusBadge: 'sub',
   },
 ]
@@ -54,7 +54,7 @@ const activeStep = ref(1)
 <template>
   <figure
     role="figure"
-    aria-label="Four sequential access control layers for an MCP request: authentication, server policy, definition scopes, and service ownership checks"
+    aria-label="MCP 请求依次经过四层访问控制，包括身份验证、服务器策略、定义作用域和服务所有权检查"
     class="not-prose my-6 border border-default bg-default"
   >
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-default bg-elevated/60 px-4 py-2.5">
@@ -63,9 +63,9 @@ const activeStep = ref(1)
           name="i-lucide-shield-check"
           class="size-3.5 text-primary"
         />
-        <span>Request access pipeline</span>
+        <span>请求访问控制流程</span>
       </div>
-      <span class="text-xs text-muted">Select a layer to inspect its refusal behavior</span>
+      <span class="text-xs text-muted">选择一层，查看拒绝请求时的行为</span>
     </div>
 
     <!-- 4-gate pipeline -->
@@ -126,19 +126,19 @@ const activeStep = ref(1)
               type="button"
               class="px-2 py-0.5 font-mono text-[11px] border border-default bg-default text-muted hover:text-highlighted disabled:opacity-35 cursor-pointer disabled:cursor-default focus-visible:outline-2 focus-visible:outline-primary"
               :disabled="activeStep <= 1"
-              aria-label="Previous layer"
+              aria-label="上一层"
               @click="activeStep--"
             >
-              Prev
+              上一层
             </button>
             <button
               type="button"
               class="px-2 py-0.5 font-mono text-[11px] border border-default bg-default text-muted hover:text-highlighted disabled:opacity-35 cursor-pointer disabled:cursor-default focus-visible:outline-2 focus-visible:outline-primary"
               :disabled="activeStep >= gates.length"
-              aria-label="Next layer"
+              aria-label="下一层"
               @click="activeStep++"
             >
-              Next
+              下一层
             </button>
           </div>
         </div>
@@ -146,7 +146,7 @@ const activeStep = ref(1)
         <dl class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
           <div class="border border-default bg-default px-2.5 py-2">
             <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">
-              Configured in
+              配置位置
             </dt>
             <dd class="grid mt-0.5 font-mono text-default">
               <span
@@ -160,7 +160,7 @@ const activeStep = ref(1)
           </div>
           <div class="border border-default bg-default px-2.5 py-2">
             <dt class="font-mono text-[10px] uppercase tracking-wider text-muted">
-              When denied
+              拒绝时
             </dt>
             <dd class="grid mt-0.5 text-default">
               <span
@@ -177,7 +177,7 @@ const activeStep = ref(1)
     </div>
 
     <figcaption class="border-t border-default bg-elevated/40 px-4 py-2 text-xs text-muted">
-      A request stops at the first layer that refuses it; later layers and tool handlers don't run.
+      一旦某层拒绝请求，后续各层及工具处理程序都不会运行。
     </figcaption>
   </figure>
 </template>

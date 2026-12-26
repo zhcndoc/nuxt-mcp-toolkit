@@ -23,8 +23,8 @@ const definitions: Definition[] = [
 const tokens: Token[] = [
   { id: 'read', label: 'projects:read', granted: ['projects:read'] },
   { id: 'both', label: 'projects:read projects:write', granted: ['projects:read', 'projects:write'] },
-  { id: 'none', label: 'no scopes', granted: [] },
-  { id: 'plain', label: 'plain auth, no OAuth', granted: null },
+  { id: 'none', label: '无作用域', granted: [] },
+  { id: 'plain', label: '普通身份验证，未启用 OAuth', granted: null },
 ]
 
 const selectedId = ref('read')
@@ -43,18 +43,18 @@ function challenge(token: Token): string | undefined {
 <template>
   <figure
     class="my-6 border border-default bg-default not-prose"
-    aria-label="Which definitions a token can list and invoke, for each set of granted scopes"
+    aria-label="不同作用域组合下，令牌可以列出并调用哪些定义"
   >
     <div class="flex items-center justify-between gap-2 border-b border-default bg-muted/40 px-4 py-2">
-      <span class="font-mono text-xs font-medium text-highlighted">scopes → list and call</span>
-      <span class="font-mono text-[11px] text-dimmed">Select the token</span>
+      <span class="font-mono text-xs font-medium text-highlighted">作用域 → 列出和调用</span>
+      <span class="font-mono text-[11px] text-dimmed">选择令牌</span>
     </div>
 
     <div class="p-4">
       <div
         class="flex flex-wrap gap-1.5"
         role="tablist"
-        aria-label="Granted scopes"
+        aria-label="已授予的作用域"
       >
         <button
           v-for="token in tokens"
@@ -88,16 +88,16 @@ function challenge(token: Token): string | undefined {
               <thead>
                 <tr class="border-b border-default text-left text-dimmed">
                   <th class="px-3 py-1.5 font-normal">
-                    Definition
+                    定义
                   </th>
                   <th class="px-3 py-1.5 font-normal">
                     scopes
                   </th>
                   <th class="px-3 py-1.5 font-normal">
-                    Listed
+                    是否列出
                   </th>
                   <th class="px-3 py-1.5 font-normal">
-                    Called or read
+                    调用或读取
                   </th>
                 </tr>
               </thead>
@@ -115,13 +115,13 @@ function challenge(token: Token): string | undefined {
                     {{ definition.scopes.length ? definition.scopes.join(' ') : '—' }}
                   </td>
                   <td class="whitespace-nowrap px-3 py-1.5 text-muted">
-                    yes
+                    是
                   </td>
                   <td
                     class="whitespace-nowrap px-3 py-1.5"
                     :class="missing(token, definition).length ? 'text-error' : 'text-success'"
                   >
-                    {{ missing(token, definition).length ? `-32003, missing ${missing(token, definition).join(' ')}` : 'runs' }}
+                    {{ missing(token, definition).length ? `-32003，缺少 ${missing(token, definition).join(' ')}` : '可执行' }}
                   </td>
                 </tr>
               </tbody>
@@ -130,13 +130,13 @@ function challenge(token: Token): string | undefined {
 
           <div class="mt-3 border border-default bg-muted/30 px-3 py-2 font-mono text-[11px] leading-relaxed">
             <div class="text-dimmed">
-              First refused call, modern revision
+              新版协议首次被拒绝的调用
             </div>
             <div
               v-if="token.granted === null"
               class="mt-1 text-highlighted"
             >
-              403, no challenge: without OAuth there is no token to step up, so every scoped call fails closed.
+              403，不附带质询。未启用 OAuth 时没有可用于追加授权的令牌，因此所有要求作用域的调用都会被拒绝。
             </div>
             <div
               v-else-if="challenge(token)"
@@ -148,7 +148,7 @@ function challenge(token: Token): string | undefined {
               v-else
               class="mt-1 text-highlighted"
             >
-              None. Every call passes the scope check; which projects belong to the caller is still your service's job.
+              无。所有调用都通过了作用域检查，仍需由您的服务判断哪些项目属于调用方。
             </div>
           </div>
         </div>

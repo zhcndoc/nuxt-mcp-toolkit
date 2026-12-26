@@ -62,7 +62,7 @@ expect(res.structuredContent).toEqual({ total: 42 })`
                 class="size-4 text-primary shrink-0"
               />
               <h3 class="text-base font-semibold text-highlighted">
-                Isolated servers &amp; OAuth 2.1
+                服务器隔离与 OAuth 2.1
               </h3>
             </div>
 
@@ -80,12 +80,12 @@ expect(res.structuredContent).toEqual({ total: 42 })`
                 class="size-1.5"
                 :class="signedIn ? 'bg-primary' : 'bg-muted-foreground/50'"
               />
-              <span>{{ signedIn ? 'Signed in (admin:read)' : 'Signed out' }}</span>
+              <span>{{ signedIn ? '已登录（admin:read）' : '未登录' }}</span>
             </button>
           </div>
 
           <p class="text-sm text-muted leading-relaxed">
-            Serve open tools at <code class="font-mono text-xs text-highlighted">/mcp</code> and lock internal catalogs at <code class="font-mono text-xs text-highlighted">/mcp/admin</code> with JWT verification and per-tool scopes.
+            在 <code class="font-mono text-xs text-highlighted">/mcp</code> 提供公共工具，在 <code class="font-mono text-xs text-highlighted">/mcp/admin</code> 通过 JWT 验证和工具级作用域保护内部目录。
           </p>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -93,7 +93,7 @@ expect(res.structuredContent).toEqual({ total: 42 })`
               <div class="flex items-center justify-between gap-2 border-b border-default pb-2.5">
                 <span class="font-mono text-xs font-semibold text-highlighted">/mcp</span>
                 <span class="border border-primary/40 bg-primary/10 px-1.5 py-0.5 font-mono text-[10px] uppercase text-primary">
-                  Public
+                  公开
                 </span>
               </div>
               <div class="space-y-2 font-mono text-xs">
@@ -119,13 +119,13 @@ expect(res.structuredContent).toEqual({ total: 42 })`
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-muted">analytics <span class="text-dimmed">(admin:read)</span></span>
                   <span :class="signedIn ? 'text-primary' : 'text-error'">
-                    {{ signedIn ? '200 OK' : '401 Auth' }}
+                    {{ signedIn ? '200 OK' : '401 需要验证' }}
                   </span>
                 </div>
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-muted">purge-cache <span class="text-dimmed">(admin:write)</span></span>
                   <span :class="signedIn ? 'text-warning' : 'text-error'">
-                    {{ signedIn ? '403 Scope' : '401 Auth' }}
+                    {{ signedIn ? '403 作用域不足' : '401 需要验证' }}
                   </span>
                 </div>
               </div>
@@ -151,7 +151,7 @@ expect(res.structuredContent).toEqual({ total: 42 })`
             to="/1.x/guides/admin-mcp-server"
             class="inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-primary transition-colors motion-reduce:transition-none"
           >
-            <span>Read the admin server guide</span>
+            <span>阅读管理服务器指南</span>
             <UIcon
               name="i-lucide-arrow-right"
               class="size-3.5 text-primary"
@@ -170,7 +170,7 @@ expect(res.structuredContent).toEqual({ total: 42 })`
                 class="size-4 text-primary shrink-0"
               />
               <h3 class="text-base font-semibold text-highlighted">
-                Ask users mid-tool call
+                在工具调用期间询问用户
               </h3>
             </div>
             <span class="border border-default bg-muted/30 px-2 py-0.5 font-mono text-[10px] text-muted">
@@ -179,24 +179,24 @@ expect(res.structuredContent).toEqual({ total: 42 })`
           </div>
 
           <p class="text-sm text-muted leading-relaxed">
-            Pause a tool call to ask the user for confirmation or missing fields inside their AI client, without holding server state open.
+            暂停工具调用，在用户的 AI 客户端中请求确认或补充缺失的字段，服务器无需维持状态。
           </p>
 
           <div class="border border-default bg-muted/20 p-4 space-y-3 min-h-[126px] flex flex-col justify-between">
             <template v-if="elicitState === 'pending'">
               <div class="space-y-1.5">
                 <div class="flex items-center justify-between font-mono text-[11px]">
-                  <span class="text-primary">elicitation · delete-sessions</span>
-                  <span class="text-dimmed">awaiting user</span>
+                  <span class="text-primary">请求用户输入 · delete-sessions</span>
+                  <span class="text-dimmed">等待用户确认</span>
                 </div>
                 <p class="text-sm text-highlighted">
-                  Delete <strong class="font-semibold">3 expired sessions</strong> for <code class="font-mono text-xs">nuxt.com</code>?
+                  要删除 <code class="font-mono text-xs">nuxt.com</code> 的 <strong class="font-semibold">3 个已过期的会话</strong> 吗？
                 </p>
               </div>
               <div class="flex items-center gap-2">
                 <UButton
                   size="xs"
-                  label="Confirm"
+                  label="确认"
                   icon="i-lucide-check"
                   @click="elicitState = 'confirmed'"
                 />
@@ -204,7 +204,7 @@ expect(res.structuredContent).toEqual({ total: 42 })`
                   size="xs"
                   color="neutral"
                   variant="outline"
-                  label="Cancel"
+                  label="取消"
                   @click="elicitState = 'cancelled'"
                 />
               </div>
@@ -213,11 +213,11 @@ expect(res.structuredContent).toEqual({ total: 42 })`
             <template v-else-if="elicitState === 'confirmed'">
               <div class="space-y-1.5">
                 <div class="flex items-center justify-between font-mono text-[11px]">
-                  <span class="text-primary">resumed · 200 OK</span>
+                  <span class="text-primary">已恢复 · 200 OK</span>
                   <span class="text-dimmed">9 ms</span>
                 </div>
                 <p class="text-sm text-highlighted">
-                  Deleted 3 expired sessions and returned structured JSON to the model.
+                  已删除 3 个过期会话，并向模型返回结构化 JSON。
                 </p>
               </div>
               <div>
@@ -226,7 +226,7 @@ expect(res.structuredContent).toEqual({ total: 42 })`
                   class="font-mono text-xs text-muted hover:text-primary transition-colors motion-reduce:transition-none cursor-pointer"
                   @click="elicitState = 'pending'"
                 >
-                  ↺ Replay prompt
+                  ↺ 重新演示
                 </button>
               </div>
             </template>
@@ -234,11 +234,11 @@ expect(res.structuredContent).toEqual({ total: 42 })`
             <template v-else>
               <div class="space-y-1.5">
                 <div class="flex items-center justify-between font-mono text-[11px]">
-                  <span class="text-muted">declined · user cancelled</span>
-                  <span class="text-dimmed">0 writes</span>
+                  <span class="text-muted">已拒绝 · 用户取消</span>
+                  <span class="text-dimmed">0 次写入</span>
                 </div>
                 <p class="text-sm text-muted">
-                  Action aborted cleanly. No sessions were modified.
+                  操作已安全中止，没有修改任何会话。
                 </p>
               </div>
               <div>
@@ -247,7 +247,7 @@ expect(res.structuredContent).toEqual({ total: 42 })`
                   class="font-mono text-xs text-muted hover:text-primary transition-colors motion-reduce:transition-none cursor-pointer"
                   @click="elicitState = 'pending'"
                 >
-                  ↺ Replay prompt
+                  ↺ 重新演示
                 </button>
               </div>
             </template>
@@ -259,7 +259,7 @@ expect(res.structuredContent).toEqual({ total: 42 })`
             to="/1.x/core/tools/elicitation"
             class="inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-primary transition-colors motion-reduce:transition-none"
           >
-            <span>Elicitation guide</span>
+            <span>请求用户输入指南</span>
             <UIcon
               name="i-lucide-arrow-right"
               class="size-3.5 text-primary"
@@ -278,7 +278,7 @@ expect(res.structuredContent).toEqual({ total: 42 })`
                 class="size-4 text-primary shrink-0"
               />
               <h3 class="text-base font-semibold text-highlighted">
-                Test in memory with Vitest
+                用 Vitest 在内存中测试
               </h3>
             </div>
             <span class="inline-flex items-center gap-1.5 border border-primary/40 bg-primary/10 px-2 py-0.5 font-mono text-[11px] text-primary">
@@ -286,12 +286,12 @@ expect(res.structuredContent).toEqual({ total: 42 })`
                 name="i-lucide-check"
                 class="size-3"
               />
-              3 passed · 14 ms
+              3 项通过 · 14 毫秒
             </span>
           </div>
 
           <p class="text-sm text-muted leading-relaxed">
-            Connect a real MCP client directly to your handler’s <code class="font-mono text-xs text-highlighted">fetch</code> during CI, with no dev server or tunnel needed.
+            在 CI 中将真实的 MCP 客户端直接连接到处理程序的 <code class="font-mono text-xs text-highlighted">fetch</code> 方法，无需开发服务器或隧道。
           </p>
 
           <pre class="border border-default bg-muted/20 p-4 font-mono text-xs leading-relaxed text-highlighted overflow-x-auto"><code>{{ vitestSnippet }}</code></pre>
@@ -302,7 +302,7 @@ expect(res.structuredContent).toEqual({ total: 42 })`
             to="/1.x/advanced/tooling/testing"
             class="inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-primary transition-colors motion-reduce:transition-none"
           >
-            <span>Testing &amp; evals</span>
+            <span>测试与评估</span>
             <UIcon
               name="i-lucide-arrow-right"
               class="size-3.5 text-primary"
@@ -321,16 +321,16 @@ expect(res.structuredContent).toEqual({ total: 42 })`
                 class="size-4 text-primary shrink-0"
               />
               <h3 class="text-base font-semibold text-highlighted">
-                Deploy anywhere Nitro runs
+                部署到所有支持 Nitro 的环境
               </h3>
             </div>
             <span class="border border-primary/40 bg-primary/10 px-2 py-0.5 font-mono text-[11px] text-primary">
-              0 Node built-ins
+              不依赖 Node 内置模块
             </span>
           </div>
 
           <p class="text-sm text-muted leading-relaxed">
-            Built on the web-standard <code class="font-mono text-xs text-highlighted">h3-mcp</code> engine for Nitro 2 and Nitro 3. Ready for edge workers without <code class="font-mono text-xs text-highlighted">nodejs_compat</code>.
+            基于符合 Web 标准的 <code class="font-mono text-xs text-highlighted">h3-mcp</code> 引擎构建，支持 Nitro 2 和 Nitro 3。在边缘 Worker 上运行也无需启用 <code class="font-mono text-xs text-highlighted">nodejs_compat</code>。
           </p>
 
           <div class="grid grid-cols-2 sm:grid-cols-3 border-t border-l border-default">
@@ -353,7 +353,7 @@ expect(res.structuredContent).toEqual({ total: 42 })`
             to="/1.x/advanced/protocol/runtimes"
             class="inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-primary transition-colors motion-reduce:transition-none"
           >
-            <span>Protocol &amp; runtimes</span>
+            <span>协议与运行时</span>
             <UIcon
               name="i-lucide-arrow-right"
               class="size-3.5 text-primary"

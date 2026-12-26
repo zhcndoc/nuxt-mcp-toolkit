@@ -1,5 +1,8 @@
 <template>
-  <div class="relative w-full h-full flex flex-col items-center bg-[#060606]">
+  <div
+    style="font-family: Inter, 'AR PL SungtiL GB'; font-weight: 400;"
+    class="relative w-full h-full flex flex-col items-center bg-[#060606]"
+  >
     <img
       src="/og/poster.jpg"
       width="1200"
@@ -11,10 +14,10 @@
       <div class="flex items-center text-[18px] text-zinc-400">
         Nuxt MCP Toolkit
         <div class="w-[4px] h-[4px] mx-[12px] bg-zinc-600" />
-        <span class="text-[#00DC82]">v1.x beta</span>
+        <span class="text-[#00DC82]">v1.x 测试版</span>
       </div>
       <h1 class="m-0 mt-4 text-[60px] font-medium leading-[1.06] tracking-[-0.035em] text-white text-center">
-        Expose your Nuxt app to any AI
+        让任何 AI 都能使用您的 Nuxt 应用
       </h1>
     </div>
   </div>

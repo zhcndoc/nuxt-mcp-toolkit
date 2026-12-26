@@ -1,19 +1,19 @@
-# Resources — 1.0
+# 资源 — 1.0
 
-Contents:
+目录
 
-- Publish one concrete URI
-- Return explicit content
-- Use request context
-- Declare a URI template
-- Read callback arguments
-- Protect every application callback
-- Put metadata on the definition
-- Return binary contents
-- Advertise client caching deliberately
-- Report read failures
+- 发布一个具体的 URI
+- 显式返回内容
+- 使用请求上下文
+- 声明 URI 模板
+- 读取回调参数
+- 保护每个应用回调
+- 在定义上设置元数据
+- 返回二进制内容
+- 按需公布客户端缓存提示
+- 报告读取失败
 
-## Publish one concrete URI
+## 发布一个具体的 URI
 
 ```ts [server/mcp/resources/help.ts]
 import { defineMcpResource } from '@nuxtjs/mcp-toolkit/server'
@@ -26,11 +26,11 @@ export default defineMcpResource({
 })
 ```
 
-This publishes `docs://help` under the name `help`. A URI identifies content in your application; it does not need to be a public HTTP URL or a filesystem path.
+这样会发布 `docs://help`，名称为 `help`。URI 用于标识应用中的内容，无需使用公开 HTTP URL 或文件系统路径。
 
-`name` and `title` are derived from the filename when omitted. Set them explicitly when a different spelling is useful. Duplicate concrete URIs and advertised names within one endpoint fail validation.
+省略 `name` 和 `title` 时，它们会根据文件名推导。如果需要不同的拼写，请显式设置。同一端点内具体 URI 或公布的名称重复都会导致验证失败。
 
-## Return explicit content
+## 显式返回内容
 
 ```ts [server/mcp/resources/release-notes.ts]
 import { defineMcpResource } from '@nuxtjs/mcp-toolkit/server'
@@ -49,15 +49,15 @@ export default defineMcpResource({
 })
 ```
 
-The contents URI is the requested address. Keep content MIME metadata accurate so clients can render it appropriately. See [file operations](https://mcp-toolkit.nuxt.dev/1.x/guides/files-as-resources) for a real file-backed resource.
+内容 URI 即请求的地址。请确保内容的 MIME 元数据准确，以便客户端正确渲染。基于实际文件的资源见[文件操作](https://mcp-toolkit.nuxt.dev/1.x/guides/files-as-resources)。
 
-## Use request context
+## 使用请求上下文
 
-A static handler receives `(uri, event)`. Read verified user or tenant identity from the current event, and apply it to every private data query. A shared definition must not capture a user's identity at initialization.
+静态处理程序接收 `(uri, event)`。从当前事件中读取已验证的用户或租户身份，将其应用于每次私有数据查询。共享定义不得在初始化时捕获某个用户的身份。
 
-See [templates](https://mcp-toolkit.nuxt.dev/1.x/core/resources/resource-templates) when the URI contains variables, or [metadata and errors](https://mcp-toolkit.nuxt.dev/1.x/core/resources/define-resources) for binary content and client cache hints.
+URI 包含变量时请参阅[模板](https://mcp-toolkit.nuxt.dev/1.x/core/resources/resource-templates)，二进制内容和客户端缓存提示见[元数据和错误](https://mcp-toolkit.nuxt.dev/1.x/core/resources/define-resources)。
 
-## Declare a URI template
+## 声明 URI 模板
 
 ```ts [server/mcp/resources/guides.ts]
 import { defineMcpResource } from '@nuxtjs/mcp-toolkit/server'
@@ -88,31 +88,31 @@ export default defineMcpResource({
 })
 ```
 
-The toolkit compiles `uriTemplate` through the shared engine's template helper. Do not construct an SDK `ResourceTemplate` or use the old nested resource metadata contract.
+工具包通过共享引擎的模板辅助函数编译 `uriTemplate`。不要构造 SDK 的 `ResourceTemplate`，也不要使用旧的嵌套资源元数据约定。
 
-## Read callback arguments
+## 读取回调参数
 
-| Callback | Arguments | Return |
+| 回调 | 参数 | 返回值 |
 | --- | --- | --- |
-| `handler` | `(uri, variables, event)` | Text or `{ contents }` |
-| `list` | `event` | Array of resource descriptors |
+| `handler` | `(uri, variables, event)` | 文本或 `{ contents }` |
+| `list` | `event` | 资源描述符数组 |
 | `complete` | `({ argument, arguments }, event)` | `{ values, total?, hasMore? }` |
 
-`argument` contains the variable name and current prefix. `arguments` contains any already-resolved values sent by the client. Use the current event when suggestions or enumeration depend on verified identity.
+`argument` 包含变量名和当前前缀。`arguments` 包含客户端发送的已解析值。建议或枚举依赖已验证的身份时，请使用当前事件。
 
-`list` returns the descriptor array directly, rather than a nested `{ resources }` object. Listing a template and reading a member are separate operations. Validate application-specific identifiers before accessing a database or storage.
+`list` 直接返回描述符数组，无需嵌套在 `{ resources }` 对象中。列出模板和读取成员属于不同操作。访问数据库或存储之前，请先验证应用特有的标识符。
 
-## Protect every application callback
+## 保护每个应用回调
 
-A resource's `scopes` gate reads, template enumeration, and completion. Missing scopes prevent application callbacks from running. Unauthorized template enumeration fails `resources/list`; the toolkit does not quietly return a partial list. Static definition metadata remains visible after endpoint authentication.
+资源的 `scopes` 控制读取、模板枚举和补全权限。缺少作用域时，应用回调不会运行。未经授权的模板枚举会使 `resources/list` 失败，工具包不会悄悄返回部分列表。通过端点的身份验证后，静态定义元数据仍可见。
 
-See [OAuth scopes](https://mcp-toolkit.nuxt.dev/1.x/authentication/scopes) and [resource organization](https://mcp-toolkit.nuxt.dev/1.x/servers/catalogs).
+参阅 [OAuth 作用域](https://mcp-toolkit.nuxt.dev/1.x/authentication/scopes)和[资源组织](https://mcp-toolkit.nuxt.dev/1.x/servers/catalogs)。
 
-## Put metadata on the definition
+## 在定义上设置元数据
 
-`description`, `mimeType`, `icons`, `group`, `tags`, `scopes`, and `_meta` are top-level properties. MCP `_meta` carries extension metadata; use typed toolkit properties for groups, tags, and scopes.
+`description`、`mimeType`、`icons`、`group`、`tags`、`scopes` 和 `_meta` 都是顶层属性。MCP 的 `_meta` 携带扩展元数据。对于分组、标签和作用域，请使用工具包提供的带类型的属性。
 
-## Return binary contents
+## 返回二进制内容
 
 ```ts [server/mcp/resources/pixel.ts]
 import { defineMcpResource } from '@nuxtjs/mcp-toolkit/server'
@@ -131,9 +131,9 @@ export default defineMcpResource({
 })
 ```
 
-Use `text` for text contents and base64 `blob` for binary contents. Tool media helpers are for tool content blocks; resource contents use the resource result shape.
+文本内容使用 `text`，二进制内容使用 base64 编码的 `blob`。工具媒体辅助函数用于工具内容块，资源内容应使用资源结果结构。
 
-## Advertise client caching deliberately
+## 按需公布客户端缓存提示
 
 ```ts [server/mcp/resources/cached-help.ts]
 import { defineMcpResource } from '@nuxtjs/mcp-toolkit/server'
@@ -147,10 +147,10 @@ export default defineMcpResource({
 })
 ```
 
-Here `cache` is the shared engine's client cache-hint object. It uses milliseconds and does not memoize the handler. Public hints are appropriate only for content that can be reused across authorization contexts. Legacy clients may not understand these modern hints.
+这里的 `cache` 是共享引擎的客户端缓存提示对象。它以毫秒为单位，不会在服务器端缓存处理程序的执行结果。公共缓存提示仅适用于可在不同授权上下文之间复用的内容。旧版客户端可能无法识别这些新版提示。
 
-To cache server work, use Nitro cached application functions with keys that include verified identity for private data. See [server caching](https://mcp-toolkit.nuxt.dev/1.x/advanced/runtime/caching).
+要在服务器端缓存操作结果，请使用基于 Nitro 缓存的应用函数，对于私有数据，缓存键需包含已验证的身份。参阅[服务器端缓存](https://mcp-toolkit.nuxt.dev/1.x/advanced/runtime/caching)。
 
-## Report read failures
+## 报告读取失败
 
-Throw when a read cannot be completed. Resources have no tool-style `isError` result; returning error text inside `contents` would present it as content. Keep public error messages appropriate for callers and record private diagnostics in application logs.
+无法完成读取时请抛出错误。资源没有工具那样的 `isError` 结果，如果在 `contents` 中返回错误文本，客户端就会将其作为内容展示。请确保公开错误消息适合调用方阅读，并将私有诊断信息记录在应用日志中。

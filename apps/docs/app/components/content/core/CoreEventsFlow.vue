@@ -15,9 +15,9 @@ interface FlowStep {
 }
 
 const actors: { id: Actor, label: string, hint: string, icon: string }[] = [
-  { id: 'app', label: 'Your app', hint: 'calls emit()', icon: 'i-lucide-app-window' },
-  { id: 'server', label: 'Your MCP server', hint: 'toolkit', icon: 'i-lucide-server' },
-  { id: 'client', label: 'MCP client', hint: 'ChatGPT · eve', icon: 'i-lucide-messages-square' },
+  { id: 'app', label: '您的应用', hint: '调用 emit()', icon: 'i-lucide-app-window' },
+  { id: 'server', label: '您的 MCP 服务器', hint: '工具包', icon: 'i-lucide-server' },
+  { id: 'client', label: 'MCP 客户端', hint: 'ChatGPT · eve', icon: 'i-lucide-messages-square' },
 ]
 
 // Centre of each actor's column, as a share of the stage width.
@@ -25,21 +25,21 @@ const position: Record<Actor, number> = { app: 100 / 6, server: 50, client: 500 
 
 const owners: Record<Owner, { label: string, text: string, bg: string, soft: string, border: string }> = {
   toolkit: {
-    label: 'Handled by toolkit',
+    label: '由工具包处理',
     text: 'text-emerald-600 dark:text-emerald-400',
     bg: 'bg-emerald-500',
     soft: 'bg-emerald-500/10',
     border: 'border-emerald-500/50',
   },
   app: {
-    label: 'Your code',
+    label: '您的代码',
     text: 'text-amber-600 dark:text-amber-400',
     bg: 'bg-amber-500',
     soft: 'bg-amber-500/10',
     border: 'border-amber-500/50',
   },
   client: {
-    label: 'The client',
+    label: '客户端',
     text: 'text-sky-600 dark:text-sky-400',
     bg: 'bg-sky-500',
     soft: 'bg-sky-500/10',
@@ -50,58 +50,58 @@ const owners: Record<Owner, { label: string, text: string, bg: string, soft: str
 const steps: FlowStep[] = [
   {
     id: 1,
-    title: 'The user asks to be notified',
+    title: '用户要求接收通知',
     message: 'events/subscribe',
     owner: 'toolkit',
     from: 'client',
     to: 'server',
     requestLine: 'events/subscribe { name: "deploy.finished", arguments: { project: "web" }, delivery: { url, secret } }',
-    responseLine: '{ id, refreshBefore } · subscription stored',
-    detail: '"Tell me when web finishes deploying." The client subscribes once with a callback URL. The toolkit checks auth, scopes and your authorize hook, then stores the subscription.',
+    responseLine: '{ id, refreshBefore } · 已保存订阅',
+    detail: '“web 部署完成时告诉我。”客户端使用回调 URL 订阅一次。工具包检查身份验证、作用域和 authorize 钩子，然后保存订阅。',
   },
   {
     id: 2,
-    title: 'The callback is verified',
-    message: 'challenge',
+    title: '验证回调',
+    message: '质询',
     owner: 'toolkit',
     from: 'server',
     to: 'client',
-    requestLine: 'POST <callback> { "type": "verification", "challenge": "…" } (signed)',
-    responseLine: '200 OK · challenge echoed back',
-    detail: 'Before the first delivery, the toolkit proves the URL belongs to the subscriber. Nothing is sent to a URL that fails this check.',
+    requestLine: 'POST <callback> { "type": "verification", "challenge": "…" }（已签名）',
+    responseLine: '200 OK · 原样返回质询值',
+    detail: '首次投递之前，工具包会验证该 URL 属于订阅方。未通过验证的 URL 不会收到任何投递。',
   },
   {
     id: 3,
-    title: 'Something happens in your app',
+    title: '应用中发生事件',
     message: 'emit()',
     owner: 'app',
     from: 'app',
     to: 'server',
     requestLine: 'deployFinished.emit({ eventId: "dpl_42", data: { project: "web", status: "ready" } })',
-    responseLine: 'payload validated · match() picks the subscribers',
-    detail: 'Call emit() where your app learns about the event: an upstream webhook, a database write, a job finishing. Wrap it in event.waitUntil() on serverless hosts.',
+    responseLine: '载荷已验证 · match() 选择订阅方',
+    detail: '在应用获悉事件发生时调用 emit()，例如收到上游 Webhook、写入数据库或任务完成时。在无服务器环境中，请用 event.waitUntil() 包裹它。',
   },
   {
     id: 4,
-    title: 'The webhook is delivered',
-    message: 'signed POST',
+    title: '投递 Webhook',
+    message: '带签名的 POST',
     owner: 'toolkit',
     from: 'server',
     to: 'client',
     requestLine: 'POST <callback> · webhook-id · webhook-signature · X-MCP-Subscription-Id',
-    responseLine: '2xx delivered · otherwise retried for 15 minutes',
-    detail: 'Each matching subscriber gets a signed Standard Webhooks POST. Failed deliveries are stored and retried by a scheduled task.',
+    responseLine: '2xx 表示投递成功 · 其他情况在 15 分钟内重试',
+    detail: '每个匹配的订阅方都会收到带签名的 Standard Webhooks POST 请求。失败的投递会被保存，由定时任务重试。',
   },
   {
     id: 5,
-    title: 'The agent wakes up',
-    message: 'agent turn',
+    title: '唤醒智能体',
+    message: '智能体回合',
     owner: 'client',
     from: 'client',
     to: 'client',
-    requestLine: 'Agent runs with the occurrence and the instructions given at subscribe time',
-    responseLine: '"Deployment dpl_42 of web is ready."',
-    detail: 'Nobody has to ask again: the client starts the agent turn itself. In ChatGPT, the result is posted in the chat that subscribed.',
+    requestLine: '智能体根据本次事件和订阅时给出的指令运行',
+    responseLine: '“web 的部署 dpl_42 已就绪。”',
+    detail: '无需再次询问，客户端会主动启动智能体。在 ChatGPT 中，结果会发布到发起订阅的对话中。',
   },
 ]
 
@@ -160,7 +160,7 @@ onBeforeUnmount(() => {
 <template>
   <figure
     role="figure"
-    aria-label="Five-step MCP Events webhook flow between your app, your MCP server, and an MCP client"
+    aria-label="您的应用、MCP 服务器和 MCP 客户端之间的五步 MCP Events Webhook 流程"
     class="not-prose my-6 border border-default bg-default"
   >
     <div class="flex items-center justify-between gap-2 border-b border-default bg-elevated/60 px-4 py-2.5">
@@ -169,19 +169,19 @@ onBeforeUnmount(() => {
           name="i-lucide-radio"
           class="size-3.5 text-primary"
         />
-        <span>MCP Events · webhook delivery</span>
+        <span>MCP Events · Webhook 投递</span>
       </div>
       <button
         type="button"
         class="inline-flex items-center gap-1 border border-default bg-default px-2 h-6 font-mono text-[11px] text-muted hover:text-highlighted cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
-        :aria-label="playing ? 'Pause flow animation' : 'Play flow animation'"
+        :aria-label="playing ? '暂停流程动画' : '播放流程动画'"
         @click="togglePlayback"
       >
         <UIcon
           :name="playing ? 'i-lucide-pause' : 'i-lucide-play'"
           class="size-3"
         />
-        <span>{{ playing ? 'Pause' : 'Play' }}</span>
+        <span>{{ playing ? '暂停' : '播放' }}</span>
       </button>
     </div>
 

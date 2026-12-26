@@ -1,4 +1,7 @@
 export default defineAppConfig({
+  docus: {
+    locale: 'zh-CN',
+  },
   header: {
     title: 'Nuxt MCP Toolkit 中文文档',
   },
@@ -63,6 +66,11 @@ export default defineAppConfig({
     ],
   },
   ui: {
+    prose: {
+      codeIcon: {
+        txt: 'i-vscode-icons-file-type-text',
+      },
+    },
     colors: {
       neutral: 'zinc',
     },

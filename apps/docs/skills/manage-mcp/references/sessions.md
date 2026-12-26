@@ -1,14 +1,14 @@
-# Application state — 1.0
+# 应用状态 — 1.0
 
-## Separate application state from transport
+## 分离应用状态和传输层
 
-The modern protocol has no session identifier. Authentication and capabilities belong to the current request. A user preference, draft, or workflow must therefore have an application identity and storage model of its own.
+新版协议没有会话标识符。身份验证和能力属于当前请求，因此用户偏好、草稿或工作流都需要应用层独立的标识与存储模型。
 
-The beta removes `mcp.sessions`, `useMcpSession`, and `invalidateMcpSession`. Use application storage keyed by verified user and tenant identity, or explicit opaque handles passed as tool arguments. Reauthorize every read and mutation.
+测试版移除了 `mcp.sessions`、`useMcpSession` 和 `invalidateMcpSession`。请使用以已验证的用户和租户身份为键的应用存储，或将显式的不透明句柄作为工具参数传入。每次读取和修改时都应重新授权。
 
-## Store preferences for a verified user
+## 为已验证的用户保存偏好设置
 
-This example uses Nitro 2 storage and requires endpoint OAuth with `preferences:write`:
+此示例使用 Nitro 2 存储，需要端点配置 OAuth 并要求 `preferences:write`：
 
 ```ts [server/mcp/tools/save-preferences.ts]
 import { useStorage } from 'nitropack/runtime'
@@ -32,7 +32,7 @@ export default defineMcpTool({
 })
 ```
 
-Configure a durable/shared storage mount for production:
+为生产环境配置持久化或共享的存储挂载点：
 
 ```ts [nuxt.config.ts]
 export default defineNuxtConfig({
@@ -43,9 +43,9 @@ export default defineNuxtConfig({
 })
 ```
 
-The storage configuration supplements your OAuth setup; it does not authenticate users. In a multi-tenant application include the verified tenant in the key as well. Choose storage, retention, and concurrency controls for your application's data.
+存储配置用于补充 OAuth 设置，不能验证用户身份。在多租户应用中，请同时将已验证的租户纳入键中。请根据应用数据的特点选择存储、保留策略和并发控制方式。
 
-## Carry a signed continuation
+## 传递带签名的续执行状态
 
 ```ts [server/utils/continuation-state.ts]
 import { defineRequestState } from '@nuxtjs/mcp-toolkit/server'
@@ -64,14 +64,14 @@ export const continuation = defineRequestState<{ draftId: string }>({
 })
 ```
 
-Use `continuation.seal(payload, event)` when returning a modern input-required result and `continuation.open(event)` before trusting echoed state. The key must be at least 32 UTF-8 bytes and shared across every instance that can resume the flow.
+在新版协议中返回需要输入的结果时使用 `continuation.seal(payload, event)`，在信任客户端回传的状态前使用 `continuation.open(event)`。密钥至少需要 32 个 UTF-8 字节，并由所有能恢复该流程的实例共享。
 
-The binder receives a generic H3 event, so it validates the identity value it reads. Signed state is readable, expires, and is not automatically single-use. Keep secrets out of it. The binding must require a real verified principal; use server-side records when replay prevention is needed. Authorization still runs on every round.
+绑定函数收到的是通用 H3 事件，因此它会验证读取到的身份值。签名状态可读、有有效期，也不会自动限制为仅使用一次。切勿在其中保存密钥。绑定时必须要求真实且通过验证的主体。如果需要防止重放，请使用服务器端记录。每轮交互仍会执行授权。
 
-See [elicitation](https://mcp-toolkit.nuxt.dev/1.x/core/tools/elicitation) for a complete request/retry example.
+完整的请求和重试示例见[请求用户输入](https://mcp-toolkit.nuxt.dev/1.x/core/tools/elicitation)。
 
-## Enable legacy protocol sessions when needed
+## 按需启用旧版协议会话
 
-`mcp.session: true` enables the shared engine's legacy session handling. `session: { maxSessions: 1000 }` bounds its session count; `session: true` applies that same limit of 1000. Sessions never expire: an abandoned session holds its slot until the client sends `DELETE` or the server restarts, so enable them only behind authentication. It does not create a durable user store or change modern requests into session-based requests. Without sessions, legacy `notifications/cancelled` messages are acknowledged and ignored, and a batch containing one is refused with HTTP 400; requests still cancel when their response stream closes.
+`mcp.session: true` 启用共享引擎的旧版会话处理。`session: { maxSessions: 1000 }` 用于限制会话数量，`session: true` 也会应用相同的 1000 个会话上限。会话不会过期，被遗弃的会话会一直占用名额，直到客户端发送 `DELETE` 或服务器重启。因此，请仅在启用了身份验证后使用会话。此设置不会创建持久化用户存储，也不会将新版请求变成基于会话的请求。未启用会话时，旧版的 `notifications/cancelled` 消息会被确认并忽略，包含该消息的批处理会被拒绝，返回 HTTP 400。响应流关闭时请求仍然会取消。
 
-Test the intended legacy client and deployment topology. Keep application state independent of whether a transport session is present.
+请测试目标旧版客户端和部署架构。无论传输层会话是否存在，都应独立管理应用状态。

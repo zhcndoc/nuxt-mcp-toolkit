@@ -32,7 +32,7 @@ export default defineNuxtConfig({
 
 当会话开启时，服务器会在 `initialize` 时分配一个 `Mcp-Session-Id` 响应头，客户端会在之后的每个请求中将其带回。
 
-Sessions need the Node server runtime: on Cloudflare Workers the transport is stateless, never assigns an id, and `useMcpSession()` throws. `useMcpSession()` works in tool, resource and prompt handlers for server-assigned sessions only — not in `middleware`, and not for an id the client made up.
+会话需要 Node 服务器运行时。在 Cloudflare Workers 上，传输层是无状态的，不会分配 ID，调用 `useMcpSession()` 会抛出错误。`useMcpSession()` 只适用于服务器分配的会话，可以在工具、资源和提示词处理程序中运行。不能在 `middleware` 中使用，也不能用于客户端编造的 ID。
 
 ## `useMcpSession<T>()`
 

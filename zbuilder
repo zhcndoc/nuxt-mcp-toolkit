@@ -1,3 +1,7 @@
+FROM node:24-bookworm AS cjk
+
+RUN apt-get update -qq && apt-get install -y --no-install-recommends fonts-arphic-gbsn00lp && rm -rf /var/lib/apt/lists/*
+
 FROM node:24-bookworm AS builder
 
 WORKDIR /app
@@ -9,6 +13,9 @@ RUN corepack enable pnpm
 COPY . .
 
 RUN pnpm install --frozen-lockfile
+
+COPY --from=cjk /usr/share/fonts/truetype/arphic-gbsn00lp/gbsn00lp.ttf ./apps/docs/public/fonts/ar-pl-sungtil-gb-400.ttf
+COPY --from=cjk /usr/share/doc/fonts-arphic-gbsn00lp/copyright ./apps/docs/public/fonts/arphic-license.txt
 
 RUN pnpm run build:docs
 

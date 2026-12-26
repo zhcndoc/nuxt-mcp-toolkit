@@ -5,7 +5,7 @@ export default defineMcpTool({
   description: `Retrieves the full content and details of a specific documentation page.
 
 WHEN TO USE: Use this tool when you know the EXACT path to a documentation page. Common use cases:
-- User asks for a specific page: "Show me the getting started guide" → /0.x/getting-started/introduction
+- 用户要求查看特定页面，例如“给我看看入门指南” → /0.x/getting-started/introduction
 - User asks about a known topic with a dedicated page
 - You found a relevant path from list-pages and want the full content
 - User references a specific section or guide they want to read
@@ -14,7 +14,7 @@ WHEN NOT TO USE: If you don't know the exact path and need to search/explore, us
 
 WORKFLOW: This tool returns the complete page content including title, description, and full markdown. Use this when you need to provide detailed answers or code examples from specific documentation pages.`,
   inputSchema: z.object({
-    path: z.string().describe(`The page path from list-pages or provided by the user (e.g., ${versionPath(DEFAULT_DOCS_VERSION, '/getting-started/installation')})`),
+    path: z.string().describe(`从 list-pages 获取或由用户提供的页面路径（例如 ${versionPath(DEFAULT_DOCS_VERSION, '/getting-started/installation')}）`),
   }),
   handler: async ({ path }) => {
     const event = useEvent()
@@ -24,7 +24,7 @@ WORKFLOW: This tool returns the complete page content including title, descripti
       const version = getDocsVersion(path)
       if (!version) {
         return {
-          content: [{ type: 'text', text: `Page paths start with a version: ${DOCS_VERSIONS.map(v => `/${v.slug}`).join(', ')}` }],
+          content: [{ type: 'text', text: `页面路径应以版本号开头，例如 ${DOCS_VERSIONS.map(v => `/${v.slug}`).join(', ')}` }],
           isError: true,
         }
       }

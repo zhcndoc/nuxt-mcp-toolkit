@@ -8,7 +8,7 @@ useDocusShortcuts()
 const site = useSiteConfig()
 const { isEnabled: isAssistantEnabled } = useAssistant()
 
-const nuxtUiLocale = uiLocales.en!
+const nuxtUiLocale = (useNuxtApp().$uiLocale as typeof uiLocales[string] | undefined) || uiLocales.en!
 const favicon = computed(() => appConfig.header?.logo?.favicon || '/favicon.ico')
 
 useHead({

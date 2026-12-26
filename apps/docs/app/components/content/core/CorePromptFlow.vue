@@ -10,7 +10,7 @@ interface PromptMode {
 const modes: PromptMode[] = [
   {
     id: 'string',
-    label: 'String return',
+    label: '返回字符串',
     handlerLines: [
       'return `Review this code',
       '  for ${focus}:\\n\\n${code}`',
@@ -18,11 +18,11 @@ const modes: PromptMode[] = [
     messages: [
       { role: 'user', text: 'Review this code for security:\nexport default defineEventHandler(...)' },
     ],
-    note: 'Returning a string expands into one user message. Your server never calls a model itself.',
+    note: '返回字符串会展开为一条用户消息。服务器本身不会调用模型。',
   },
   {
     id: 'messages',
-    label: 'Multi-message',
+    label: '多条消息',
     handlerLines: [
       'return {',
       '  messages: [assistantMsg, userMsg]',
@@ -32,7 +32,7 @@ const modes: PromptMode[] = [
       { role: 'assistant', text: 'I will review correctness and point to concrete issues.' },
       { role: 'user', text: 'export default defineEventHandler(...)' },
     ],
-    note: 'Returning { messages } lets you seed both assistant framing and user input, or embed resources.',
+    note: '返回 { messages } 可以同时预设助手的回复方式和用户输入，或嵌入资源。',
   },
 ]
 
@@ -42,13 +42,13 @@ const activeIndex = ref(0)
 <template>
   <figure
     class="not-prose my-8 border border-default bg-default"
-    aria-label="MCP prompt expansion flow from slash command to client conversation messages"
+    aria-label="从斜杠命令到客户端对话消息的 MCP 提示词展开流程"
   >
     <div class="flex flex-wrap items-center justify-between gap-x-4 border-b border-default px-4">
       <div
         class="flex items-center gap-1"
         role="tablist"
-        aria-label="Prompt return shapes"
+        aria-label="提示词返回结构"
       >
         <button
           v-for="(mode, index) in modes"
@@ -67,7 +67,7 @@ const activeIndex = ref(0)
       </div>
 
       <span class="py-2 text-xs text-muted">
-        Server expands · Client runs model
+        服务器展开提示词 · 客户端运行模型
       </span>
     </div>
 
@@ -82,17 +82,17 @@ const activeIndex = ref(0)
         <div class="flex items-center gap-2 px-5 py-2">
           <span class="size-1.5 rounded-full bg-primary" />
           <span class="font-mono text-[11px] text-muted">01</span>
-          <span class="text-xs font-medium text-default">Pick prompt</span>
+          <span class="text-xs font-medium text-default">选择提示词</span>
         </div>
         <div class="flex items-center gap-2 px-5 py-2">
           <span class="size-1.5 rounded-full bg-primary" />
           <span class="font-mono text-[11px] text-muted">02</span>
-          <span class="text-xs font-medium text-default">Handler returns</span>
+          <span class="text-xs font-medium text-default">处理程序返回</span>
         </div>
         <div class="flex items-center gap-2 bg-elevated/30 px-5 py-2">
           <span class="size-1.5 rounded-full bg-primary" />
           <span class="font-mono text-[11px] text-muted">03</span>
-          <span class="text-xs font-medium text-default">Client chat thread</span>
+          <span class="text-xs font-medium text-default">客户端对话</span>
         </div>
       </div>
     </div>
@@ -100,7 +100,7 @@ const activeIndex = ref(0)
     <div class="grid grid-cols-1 divide-y divide-default md:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1.25fr)] md:divide-x md:divide-y-0">
       <div class="p-5">
         <div class="mb-2.5 text-xs font-medium text-default md:hidden">
-          01 · Pick prompt
+          01 · 选择提示词
         </div>
         <div class="font-mono text-xs font-medium text-primary">
           /review-code
@@ -113,7 +113,7 @@ const activeIndex = ref(0)
 
       <div class="p-5">
         <div class="mb-2.5 text-xs font-medium text-default md:hidden">
-          02 · Handler returns
+          02 · 处理程序返回
         </div>
         <div class="grid">
           <pre
@@ -128,7 +128,7 @@ const activeIndex = ref(0)
 
       <div class="bg-elevated/30 p-5">
         <div class="mb-2.5 text-xs font-medium text-default md:hidden">
-          03 · Client chat thread
+          03 · 客户端对话
         </div>
         <div class="grid">
           <div

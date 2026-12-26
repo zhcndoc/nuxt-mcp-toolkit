@@ -4,9 +4,9 @@ type TargetRoute = 'both' | 'discovered' | 'composed'
 const selected = ref<TargetRoute>('both')
 
 const routes: { id: TargetRoute, label: string }[] = [
-  { id: 'both', label: 'All routes' },
-  { id: 'discovered', label: '/mcp (discovered)' },
-  { id: 'composed', label: '/partner-mcp (composed)' },
+  { id: 'both', label: '所有路由' },
+  { id: 'discovered', label: '/mcp（自动发现）' },
+  { id: 'composed', label: '/partner-mcp（手动组合）' },
 ]
 
 const showDiscovered = computed(() => selected.value === 'both' || selected.value === 'discovered')
@@ -16,7 +16,7 @@ const showComposed = computed(() => selected.value === 'both' || selected.value 
 <template>
   <figure
     role="figure"
-    aria-label="Composing shared MCP definitions and services across a discovered server at /mcp and a manually composed route at /partner-mcp"
+    aria-label="自动发现的 /mcp 服务器和手动组合的 /partner-mcp 路由如何组合共享的 MCP 定义与服务"
     class="not-prose my-6 border border-default bg-default"
   >
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-default bg-elevated/60 px-4 py-2.5">
@@ -25,13 +25,13 @@ const showComposed = computed(() => selected.value === 'both' || selected.value 
           name="i-lucide-blocks"
           class="size-3.5 text-primary"
         />
-        <span>Shared definitions, separate endpoints</span>
+        <span>共享定义，各自独立的端点</span>
       </div>
 
       <div
         class="flex items-center gap-1"
         role="group"
-        aria-label="Filter route view"
+        aria-label="筛选路由视图"
       >
         <button
           v-for="route in routes"
@@ -55,19 +55,19 @@ const showComposed = computed(() => selected.value === 'both' || selected.value 
         <div class="md:col-span-5 space-y-2.5">
           <div class="border border-default bg-muted/40 p-3">
             <div class="text-[11px] font-mono uppercase tracking-wider text-muted mb-1.5">
-              Application service
+              应用服务
             </div>
             <div class="font-mono text-xs text-highlighted">
               server/services/docs.ts
             </div>
             <p class="mt-1 text-xs text-muted">
-              Business logic receives caller identity and abort signal per call.
+              每次调用时，业务逻辑都会收到调用方身份和中止信号。
             </p>
           </div>
 
           <div class="border border-default bg-default p-3">
             <div class="text-[11px] font-mono uppercase tracking-wider text-muted mb-2">
-              Unscanned shared definitions
+              扫描范围外的共享定义
             </div>
             <div class="space-y-1.5 font-mono text-xs">
               <div
@@ -143,13 +143,13 @@ const showComposed = computed(() => selected.value === 'both' || selected.value 
           >
             <div class="flex items-center justify-between gap-2">
               <span class="font-mono text-xs font-semibold text-highlighted">/mcp</span>
-              <span class="font-mono text-[10px] px-1.5 py-0.5 bg-elevated text-muted">discovered</span>
+              <span class="font-mono text-[10px] px-1.5 py-0.5 bg-elevated text-muted">自动发现</span>
             </div>
             <div class="mt-1.5 font-mono text-[11px] text-default">
               server/mcp/tools/search.ts
             </div>
             <p class="mt-1 text-xs text-muted">
-              Re-exports <code class="font-mono text-default">search</code>; gets its own notifier and auto-mounted metadata.
+              重新导出 <code class="font-mono text-default">search</code>，拥有独立的通知器和自动挂载的元数据。
             </p>
           </div>
 
@@ -168,7 +168,7 @@ const showComposed = computed(() => selected.value === 'both' || selected.value 
               server/routes/partner-mcp.ts
             </div>
             <p class="mt-1 text-xs text-muted">
-              Passes <code class="font-mono text-default">[search, getPage]</code> with partner auth, its own catalog, and notifier.
+              传入 <code class="font-mono text-default">[search, getPage]</code> ，使用合作伙伴身份验证、独立的目录清单和通知器。
             </p>
           </div>
         </div>
@@ -176,7 +176,7 @@ const showComposed = computed(() => selected.value === 'both' || selected.value 
     </div>
 
     <figcaption class="border-t border-default bg-elevated/40 px-4 py-2 text-xs text-muted">
-      Per-request context (<code class="font-mono text-default">event.context.oauth</code>, <code class="font-mono text-default">event.context.mcp.signal</code>, <code class="font-mono text-default">notifier</code>) is passed on every call, never captured at module load.
+      请求上下文（<code class="font-mono text-default">event.context.oauth</code>、<code class="font-mono text-default">event.context.mcp.signal</code>、<code class="font-mono text-default">notifier</code>）会在每次调用时传入，不会在加载模块时捕获。
     </figcaption>
   </figure>
 </template>

@@ -14,19 +14,19 @@ const fields: { id: Field, required: boolean, handlerType: string, note: string 
     id: 'query',
     required: true,
     handlerType: 'string',
-    note: 'No .optional() or .default(), so it is required. .min(1) is published as minLength, and .describe() becomes the description the model reads.',
+    note: '没有 .optional() 或 .default()，因此为必填项。.min(1) 会发布为 minLength，.describe() 则转换为模型读取的描述。',
   },
   {
     id: 'status',
     required: false,
     handlerType: '\'open\' | \'closed\' | undefined',
-    note: 'z.enum() is published as an enum, so the model picks a valid value. .optional() leaves it out of required, and the handler has to handle undefined.',
+    note: 'z.enum() 发布为 enum，方便模型选择有效值。.optional() 会将其从 required 中排除，处理程序需要处理 undefined。',
   },
   {
     id: 'limit',
     required: false,
     handlerType: 'number',
-    note: '.int() becomes "integer" and the bounds become minimum and maximum. The default is published too, and applied before the handler runs, so it is never undefined.',
+    note: '.int() 会变为 "integer"，上下限变为 minimum 和 maximum。默认值也会公布，并在处理程序运行前生效，因此该值不会是 undefined。',
   },
 ]
 
@@ -75,18 +75,18 @@ const selectedId = ref<Field>('query')
 <template>
   <figure
     class="my-6 border border-default bg-default not-prose"
-    aria-label="How each field of a Zod input schema is published as JSON Schema"
+    aria-label="Zod 输入模式的各个字段如何发布为 JSON Schema"
   >
     <div class="flex items-center justify-between gap-2 border-b border-default bg-muted/40 px-4 py-2">
       <span class="font-mono text-xs font-medium text-highlighted">inputSchema → tools/list</span>
-      <span class="font-mono text-[11px] text-dimmed">Select a field</span>
+      <span class="font-mono text-[11px] text-dimmed">选择字段</span>
     </div>
 
     <div class="p-4">
       <div
         class="flex flex-wrap gap-1.5"
         role="tablist"
-        aria-label="Schema fields"
+        aria-label="模式字段"
       >
         <button
           v-for="field in fields"
@@ -111,7 +111,7 @@ const selectedId = ref<Field>('query')
       >
         <div class="min-w-0 border border-default">
           <div class="border-b border-default px-3 py-1.5 font-mono text-[11px] text-dimmed">
-            Zod 4, in your tool
+            工具中的 Zod 4
           </div>
           <pre class="overflow-x-auto bg-muted/30 py-2 font-mono text-[11px] leading-relaxed"><div
             v-for="(line, index) in zod"
@@ -123,7 +123,7 @@ const selectedId = ref<Field>('query')
         </div>
         <div class="min-w-0 border border-default">
           <div class="border-b border-default px-3 py-1.5 font-mono text-[11px] text-dimmed">
-            JSON Schema, what the model sees
+            模型看到的 JSON Schema
           </div>
           <pre class="overflow-x-auto bg-muted/30 py-2 font-mono text-[11px] leading-relaxed"><div
             v-for="(line, index) in json"
@@ -149,7 +149,7 @@ const selectedId = ref<Field>('query')
           <div class="grid gap-3 md:grid-cols-[minmax(0,16rem)_1fr]">
             <dl class="border border-default bg-muted/30 p-2.5 font-mono text-[11px]">
               <dt class="text-dimmed">
-                The handler receives
+                处理程序收到的内容
               </dt>
               <dd class="mt-1 text-highlighted">
                 {{ field.id }}: {{ field.handlerType }}

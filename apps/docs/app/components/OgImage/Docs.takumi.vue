@@ -12,7 +12,10 @@ const aurora = `/og/aurora-${[...(headline ?? '')].reduce((sum, char) => sum + c
 </script>
 
 <template>
-  <div class="relative w-full h-full flex bg-[#060606]">
+  <div
+    style="font-family: Inter, 'AR PL SungtiL GB'; font-weight: 400;"
+    class="relative w-full h-full flex bg-[#060606]"
+  >
     <img
       :src="aurora"
       width="1200"
@@ -32,7 +35,7 @@ const aurora = `/og/aurora-${[...(headline ?? '')].reduce((sum, char) => sum + c
           />
           <span v-if="headline">{{ headline }}</span>
           <div class="w-[4px] h-[4px] mx-[12px] bg-zinc-500" />
-          <span :class="beta ? 'text-[#00DC82]' : 'text-zinc-400'">{{ beta ? `${version} beta` : version }}</span>
+          <span :class="beta ? 'text-[#00DC82]' : 'text-zinc-400'">{{ beta ? `${version} 测试版` : version }}</span>
         </div>
         <h1
           class="m-0 w-[1000px] text-[68px] font-medium leading-[1.04] tracking-[-0.04em] text-white line-clamp-2"

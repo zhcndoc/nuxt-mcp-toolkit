@@ -1,6 +1,6 @@
-# Prompts — 1.0
+# 提示词 — 1.0
 
-## Create a prompt without arguments
+## 创建不带参数的提示词
 
 ```ts [server/mcp/prompts/plan-change.ts]
 import { defineMcpPrompt } from '@nuxtjs/mcp-toolkit/server'
@@ -11,11 +11,11 @@ export default defineMcpPrompt({
 })
 ```
 
-There is no empty schema or schema-library import. The handler may receive the current MCP event as its first argument when it needs verified request context.
+无需空模式或导入模式库。需要已验证的请求上下文时，处理程序可以通过第一个参数接收当前 MCP 事件。
 
-## Create a static prompt in Markdown
+## 使用 Markdown 创建静态提示词
 
-When a prompt has no arguments and no server logic, write it as `server/mcp/prompts/<name>.md` instead of a TypeScript file:
+当提示词既不需要参数也没有服务器逻辑时，请直接将其写为 `server/mcp/prompts/<name>.md`，无需使用 TypeScript 文件：
 
 ```md [server/mcp/prompts/design-system.md]
 ---
@@ -26,9 +26,9 @@ description: Style UI with the design system
 Read https://example.com/design.md before you build any UI.
 ```
 
-Optional YAML frontmatter accepts only non-empty string `name`, `title`, and `description` fields. Name and title default to the filename as they do for `.ts` prompts. The body after the frontmatter is read at build time, bundled into the server, and returned verbatim as one `user` message. Invalid frontmatter, an unknown key, an empty body, or a duplicate prompt name fails the build with `mcp.INVALID_PROMPT`. Use a `.ts` prompt for arguments, multiple messages, scopes, or request context.
+可选的 YAML frontmatter 只接受非空字符串类型的 `name`、`title` 和 `description` 字段。名称和标题与 `.ts` 提示词一样默认取自文件名。frontmatter 后的正文会在构建时读取并打包进服务器，原样作为一条 `user` 消息返回。无效的 frontmatter、未知的键、空正文或重复的提示词名称都会导致构建失败并报 `mcp.INVALID_PROMPT`。需要参数、多条消息、作用域或请求上下文时，请使用 `.ts` 提示词。
 
-## Validate prompt arguments
+## 验证提示词参数
 
 ```ts [server/mcp/prompts/review-code.ts]
 import { z } from 'zod'
@@ -44,25 +44,25 @@ export default defineMcpPrompt({
 })
 ```
 
-Use a complete schema rather than a raw Zod shape. Defaults are applied before the callback. MCP sends prompt arguments as strings, and `inputSchema` coerces string values for primitive fields (`number`, `integer`, `boolean`, `null`) before validation, so `z.number()` and `z.boolean()` work directly.
+请使用完整的模式，不要直接使用原始 Zod 结构。默认值会在回调执行前应用。MCP 会以字符串形式发送提示词参数，`inputSchema` 会在验证前转换基本类型字段（`number`、`integer`、`boolean`、`null`）的字符串值，因此可以直接使用 `z.number()` 和 `z.boolean()`。
 
-## Name the prompt
+## 为提示词命名
 
-Names and titles come from filenames unless explicitly set. A subdirectory supplies an inferred group. Duplicate advertised names within an endpoint fail validation.
+除非显式设置，否则名称和标题来自文件名，分组由子目录推断。同一端点内公布的名称重复会导致验证失败。
 
-A string is a user message. Return explicit messages for an assistant response or a multi-message conversation; the old `role` property is removed. See [arguments and message results](https://mcp-toolkit.nuxt.dev/1.x/core/prompts/define-prompts).
+字符串表示一条用户消息。若要提供助手回复或多条消息组成的对话，请显式返回消息。旧的 `role` 属性已移除。参阅[参数和消息结果](https://mcp-toolkit.nuxt.dev/1.x/core/prompts/define-prompts)。
 
-## Choose one argument contract
+## 选择一种参数约定
 
-| Contract | Use |
+| 约定 | 用途 |
 | --- | --- |
-| `inputSchema: z.object(...)` | Parse and infer arguments |
-| `arguments: [...]` | Advertise arguments with completion callbacks |
-| Neither | A prompt with no arguments |
+| `inputSchema: z.object(...)` | 解析参数并推断类型 |
+| `arguments: [...]` | 公布支持补全回调的参数 |
+| 两者都不指定 | 不带参数的提示词 |
 
-With arguments, handlers receive `(args, event)`; without them, handlers receive `event`. The explicit argument-list form gives the handler a `Record<string, string>`. Validate values inside that callback.
+有参数时，处理程序接收 `(args, event)`，否则接收 `event`。使用显式参数列表时，处理程序会收到 `Record<string, string>`。请在回调中验证这些值。
 
-## Complete an argument
+## 补全参数
 
 ```ts [server/mcp/prompts/language-guide.ts]
 import { z } from 'zod'
@@ -86,9 +86,9 @@ export default defineMcpPrompt({
 })
 ```
 
-Completion is a suggestion interface. A client can still send another value, so the handler validates the final arguments. The completion callback receives the current argument, previously resolved arguments, and the request event. Required scopes gate completion as well as prompt expansion.
+补全接口用于提供建议，客户端仍可以发送其他值，因此处理程序需要验证最终参数。补全回调接收当前参数、之前已解析的参数和请求事件。补全与展开提示词都需要通过必要的作用域检查。
 
-## Return multiple messages
+## 返回多条消息
 
 ```ts [server/mcp/prompts/review-conversation.ts]
 import { z } from 'zod'
@@ -107,6 +107,6 @@ export default defineMcpPrompt({
 })
 ```
 
-MCP prompt messages use user and assistant roles. Put reusable instructions into the message text; a prompt definition does not add a system-role shortcut. Resources may be embedded through the protocol's supported content shapes.
+MCP 提示词消息使用用户和助手两种角色。请将可复用的指令放在消息文本中，提示词定义没有为系统角色提供快捷方式。可通过协议支持的内容结构嵌入资源。
 
-Prompts have no tool-style `isError` result. Throw an appropriate public error when expansion fails, and keep private diagnostics in your server logger.
+提示词没有工具那样的 `isError` 结果。展开失败时，请抛出适合公开的错误，并将私有诊断信息保存在服务器日志中。

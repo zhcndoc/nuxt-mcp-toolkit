@@ -9,18 +9,18 @@ const activeLane = ref<Lane>('both')
 <template>
   <figure
     class="my-6 border border-default bg-default not-prose"
-    aria-label="Isolated public and admin MCP server architecture"
+    aria-label="相互隔离的公共 MCP 服务器和管理用 MCP 服务器架构"
   >
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-default bg-muted/40 px-4 py-2.5">
-      <span class="font-mono text-xs font-medium text-highlighted">One Nuxt app · Two isolated MCP servers</span>
+      <span class="font-mono text-xs font-medium text-highlighted">一个 Nuxt 应用 · 两台相互隔离的 MCP 服务器</span>
       <div
         class="flex items-center gap-1"
         role="tablist"
-        aria-label="Highlight server lane"
+        aria-label="突出显示服务器通道"
       >
         <button
           v-for="option in ([
-            { id: 'both', label: 'Both' },
+            { id: 'both', label: '两者' },
             { id: 'public', label: '/mcp' },
             { id: 'admin', label: '/mcp/admin' },
           ] as const)"
@@ -56,18 +56,18 @@ const activeLane = ref<Lane>('both')
             /mcp
           </span>
           <span class="border border-default bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-muted">
-            Public catalog
+            公共目录清单
           </span>
         </div>
 
         <div class="space-y-2 text-xs">
           <div class="flex items-center justify-between border border-default bg-default px-2.5 py-1.5 font-mono text-[11px]">
-            <span class="text-muted">Directory</span>
+            <span class="text-muted">目录</span>
             <span class="text-highlighted">server/mcp/</span>
           </div>
           <div class="flex items-center justify-between border border-default bg-default px-2.5 py-1.5 font-mono text-[11px]">
-            <span class="text-muted">Auth</span>
-            <span class="text-default">Open (read-only docs)</span>
+            <span class="text-muted">身份验证</span>
+            <span class="text-default">公开（只读文档）</span>
           </div>
           <div class="border border-default bg-default px-2.5 py-2 font-mono text-[11px] text-default">
             <span class="text-dimmed">tools/</span> search-documentation.ts
@@ -90,13 +90,13 @@ const activeLane = ref<Lane>('both')
             /mcp/admin
           </span>
           <span class="border border-primary/40 bg-primary/10 px-1.5 py-0.5 font-mono text-[10px] text-primary">
-            Team only
+            仅限团队
           </span>
         </div>
 
         <div class="space-y-2 text-xs">
           <div class="flex items-center justify-between border border-default bg-default px-2.5 py-1.5 font-mono text-[11px]">
-            <span class="text-muted">Directory</span>
+            <span class="text-muted">目录</span>
             <span class="text-highlighted">server/mcp-admin/</span>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 border border-default bg-default px-2.5 py-1.5 font-mono text-[11px]">
@@ -115,7 +115,7 @@ const activeLane = ref<Lane>('both')
     </div>
 
     <figcaption class="border-t border-default bg-muted/30 px-4 py-2.5 text-xs text-muted">
-      Each server scans its own directory. Public clients connecting to <code class="font-mono text-default">/mcp</code> never receive admin tool names, descriptions, or prompts in <code class="font-mono text-default">tools/list</code>.
+      每台服务器只扫描自己的目录。连接到 <code class="font-mono text-default">/mcp</code> 的公共客户端不会从 <code class="font-mono text-default">tools/list</code> 收到管理工具的名称、描述或提示词。
     </figcaption>
   </figure>
 </template>

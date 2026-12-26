@@ -38,7 +38,7 @@ export default defineNuxtConfig({
 })
 ```
 
-Use Vue-only integrations such as `@nuxt/ui/vite`; the iframe does not share the host Nuxt runtime or module graph. The toolkit always retains its required Vue and single-file plugins. Stylesheets are inlined; relative paths resolve from the project root, and Nuxt's path aliases into the project (`~`, `~~`, `#shared`, …) work in stylesheets and in the app's imports. SFCs the app imports from the project get the same auto-imports as the app. Use `entry` only when replacing the generated Vue mount entry; it cannot be combined with `vuePlugins`.
+使用 `@nuxt/ui/vite` 等仅适用于 Vue 的集成方式。iframe 不与宿主共享 Nuxt 运行时或模块图。工具包始终保留必需的 Vue 和单文件插件。样式表会内联，相对路径从项目根目录解析，指向项目内部的 Nuxt 路径别名（`~`、`~~`、`#shared` 等）在样式表和应用导入中都有效。应用从项目中导入的单文件组件会获得与应用相同的自动导入。仅在替换自动生成的 Vue 挂载入口时使用 `entry`，不能将它与 `vuePlugins` 同时使用。
 
 ## 快速开始
 
@@ -162,7 +162,7 @@ const {
 } = useMcpApp<MyPayload>()
 ```
 
-Use `initialData` for bootstrap values (IDs, query params) that must survive later `callTool` refreshes overwriting `data`. Put view-only payloads (SVG markup, chart series) in the tool result's `_meta` under a namespaced key (`my-app/icon`) and read them from `meta`, so they stay out of the model's context.
+使用 `initialData` 保存初始值（ID、查询参数），以免之后的 `callTool` 刷新覆盖 `data` 时丢失这些值。将仅供视图使用的载荷（SVG 标记、图表数据序列）放在工具结果 `_meta` 的带命名空间的键（`my-app/icon`）下，并从 `meta` 读取，以免这些数据进入模型上下文。
 
 ### 适配宿主主题和布局
 

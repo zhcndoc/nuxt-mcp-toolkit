@@ -1,6 +1,13 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 
+@font-face {
+  font-family: "AR PL SungtiL GB";
+  font-weight: 400;
+  font-style: normal;
+  src: url("/fonts/ar-pl-sungtil-gb-400.ttf") format("truetype");
+}
+
 :root {
   --ui-radius: 0;
   --ui-bg: var(--color-white);

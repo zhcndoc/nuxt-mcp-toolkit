@@ -26,13 +26,13 @@ const request: TraceSpan = { name: 'POST /mcp', source: 'Vercel', start: 0, dura
 const scenarios: Scenario[] = [
   {
     id: 'success',
-    label: 'Success',
-    summary: 'The tool returned a result. Spans that the handler creates, such as a database query, nest under the MCP span.',
+    label: '成功',
+    summary: '工具返回了结果。处理程序创建的 span（如数据库查询）嵌套在 MCP span 下。',
     failed: false,
     spans: [
       request,
-      { name: 'tools/call search-orders', source: 'toolkit', start: 8, duration: 84, depth: 1, mcp: true },
-      { name: 'SELECT orders', source: 'your handler', start: 22, duration: 46, depth: 2 },
+      { name: 'tools/call search-orders', source: '工具包', start: 8, duration: 84, depth: 1, mcp: true },
+      { name: 'SELECT orders', source: '您的处理程序', start: 22, duration: 46, depth: 2 },
     ],
     attributes: [
       ['vercel.rpc.outcome', 'success'],
@@ -43,12 +43,12 @@ const scenarios: Scenario[] = [
   },
   {
     id: 'tool-error',
-    label: 'Tool error',
-    summary: 'The tool returned an isError result. It handled the failure, but the span is still marked failed so you can alert on it.',
+    label: '工具错误',
+    summary: '工具返回了 isError 结果。它已处理这次失败，但 span 仍标记为失败，方便您设置告警。',
     failed: true,
     spans: [
       request,
-      { name: 'tools/call refund', source: 'toolkit', start: 8, duration: 60, depth: 1, mcp: true, failed: true },
+      { name: 'tools/call refund', source: '工具包', start: 8, duration: 60, depth: 1, mcp: true, failed: true },
     ],
     attributes: [
       ['vercel.rpc.outcome', 'tool_error'],
@@ -59,30 +59,30 @@ const scenarios: Scenario[] = [
   },
   {
     id: 'thrown',
-    label: 'Thrown error',
-    summary: 'The handler threw. The client receives an isError result, and the span records the original exception with its stack.',
+    label: '抛出错误',
+    summary: '处理程序抛出了错误。客户端收到 isError 结果，span 记录了原始异常及其堆栈。',
     failed: true,
     spans: [
       request,
-      { name: 'tools/call refund', source: 'toolkit', start: 8, duration: 38, depth: 1, mcp: true, failed: true },
-      { name: 'POST payments API', source: 'your handler', start: 14, duration: 26, depth: 2 },
+      { name: 'tools/call refund', source: '工具包', start: 8, duration: 38, depth: 1, mcp: true, failed: true },
+      { name: 'POST payments API', source: '您的处理程序', start: 14, duration: 26, depth: 2 },
     ],
     attributes: [
       ['vercel.rpc.outcome', 'execution_failure'],
       ['error.type', 'internal_error'],
-      ['exception event', 'Payment provider timed out'],
+      ['异常事件', 'Payment provider timed out'],
       ['vercel.rpc.client.name', 'chatgpt'],
     ],
   },
   {
     id: 'unknown',
-    label: 'Unknown tool',
-    summary: 'The client asked for a tool that doesn\'t exist. That\'s the client\'s mistake, so the span isn\'t failed and never names the tool.',
+    label: '未知工具',
+    summary: '客户端请求了不存在的工具。由于问题出在客户端，span 不会标记为失败，也不会记录工具名。',
     failed: false,
     clientError: true,
     spans: [
       request,
-      { name: 'tools/call', source: 'toolkit', start: 8, duration: 10, depth: 1, mcp: true },
+      { name: 'tools/call', source: '工具包', start: 8, duration: 10, depth: 1, mcp: true },
     ],
     attributes: [
       ['vercel.rpc.outcome', 'request_error'],
@@ -93,8 +93,8 @@ const scenarios: Scenario[] = [
   },
   {
     id: 'refused',
-    label: 'Refused',
-    summary: 'Authentication refused the request with 401 before any MCP message ran. The HTTP request span remains, but no MCP span is written.',
+    label: '请求被拒绝',
+    summary: '身份验证在处理任何 MCP 消息前以 401 拒绝了请求。HTTP 请求的 span 仍然存在，但不会写入 MCP span。',
     failed: false,
     spans: [
       { ...request, duration: 18 },
@@ -109,18 +109,18 @@ const selectedId = ref('success')
 <template>
   <figure
     class="my-6 border border-default bg-default not-prose"
-    aria-label="Example traces for MCP calls with different outcomes"
+    aria-label="不同结果的 MCP 调用链路示例"
   >
     <div class="flex items-center justify-between gap-2 border-b border-default bg-muted/40 px-4 py-2">
-      <span class="font-mono text-xs font-medium text-highlighted">Example trace</span>
-      <span class="font-mono text-[11px] text-dimmed">Select an outcome</span>
+      <span class="font-mono text-xs font-medium text-highlighted">链路示例</span>
+      <span class="font-mono text-[11px] text-dimmed">选择一种结果</span>
     </div>
 
     <div class="p-4">
       <div
         class="flex flex-wrap gap-1.5"
         role="tablist"
-        aria-label="Call outcomes"
+        aria-label="调用结果"
       >
         <button
           v-for="scenario in scenarios"
@@ -192,7 +192,7 @@ const selectedId = ref('success')
                 name="i-lucide-shield-x"
                 class="size-3.5"
               />
-              401 Unauthorized · no MCP span
+              401 Unauthorized · 无 MCP span
             </div>
           </div>
           <div class="mt-3 grid gap-3 md:grid-cols-[1fr_minmax(0,22rem)]">

@@ -1,23 +1,23 @@
-# Migration and troubleshooting — 1.0
+# 迁移与故障排查 — 1.0
 
-Nuxt MCP Toolkit 1.0 uses `nitro-mcp-toolkit` and h3-mcp for protocol handling. Nuxt supplies discovery, layers, auto-imports, and development tooling. Requires Nuxt 4.6 or later, on Nitro 2 or Nitro 3 (including `3.0.261103-rc`, used by Nuxt 4.7). The 1.0 line is in beta, so APIs can still change between beta releases.
+Nuxt MCP Toolkit 1.0 通过 `nitro-mcp-toolkit` 和 h3-mcp 处理协议。Nuxt 提供自动发现、层、自动导入和开发工具。需要 Nuxt 4.6 或更高版本，运行在 Nitro 2 或 Nitro 3 上（包括 Nuxt 4.7 使用的 `3.0.261103-rc`）。1.0 系列处于测试阶段，各测试版之间的 API 仍可能发生变化。
 
-Contents:
+目录
 
-- Schemas and callbacks
-- Endpoints
+- 模式与回调
+- 端点
 - 资源和提示词
-- Authorization and catalogs
-- State and client compatibility
-- Keep output schemas and move caching to services
-- Removed runtime helpers
-- MCP Apps are deferred
-- Move handlers into tools
-- Verify your migrated application
+- 授权与目录清单
+- 状态与客户端兼容性
+- 保留输出模式，并将缓存移至服务
+- 已移除的运行时辅助函数
+- MCP Apps 推迟发布
+- 将处理程序移入工具
+- 验证迁移后的应用
 
-## Schemas and callbacks
+## 模式与回调
 
-Wrap raw Zod shapes with `z.object(...)`; with a raw shape, or a schema its library cannot convert to JSON Schema (a Valibot `toLowerCase` action, say), the endpoint fails each request with `mcp.INVALID_DEFINITIONS`, which names the definition and file. Use a supported complete Standard Schema implementation. With an input schema, callbacks receive `(args, event)`; without one, they receive `event`.
+请用 `z.object(...)` 包裹原始 Zod 结构。如果使用原始结构，或模式库无法转换为 JSON Schema 的模式（例如 Valibot 的 `toLowerCase` 操作），端点会对每个请求返回 `mcp.INVALID_DEFINITIONS`，其中会指明定义和文件。请使用受支持的完整 Standard Schema 实现。有输入模式时，回调接收 `(args, event)`，否则接收 `event`。
 
 ```diff
 -inputSchema: { id: z.string() },
@@ -26,13 +26,13 @@ Wrap raw Zod shapes with `z.object(...)`; with a raw shape, or a schema its libr
 +handler: (args, event) => ...,
 ```
 
-`event.context.mcp` exposes protocol context, request cancellation, progress, and logging. Broadcast catalog changes with `event.context.mcp.notifier.toolsChanged()`; `notify` remains the engine's request notification function. Read identity from verified request context rather than capturing it in a shared definition.
+`event.context.mcp` 提供协议上下文、请求取消、进度和日志功能。使用 `event.context.mcp.notifier.toolsChanged()` 广播目录清单变更。`notify` 仍然是引擎的请求通知函数。请从已验证的请求上下文中读取身份，避免在共享定义中捕获身份信息。
 
-A tool with `outputSchema` returns its schema data directly. Use `toolResult(...)` for an explicit protocol envelope, including an `isError` result. Plain objects always mean schema data when an output schema is present.
+带有 `outputSchema` 的工具会直接返回符合模式的数据。要使用显式协议封装（包括 `isError` 结果），请使用 `toolResult(...)`。只要存在输出模式，普通对象就始终表示模式数据。
 
-## Endpoints
+## 端点
 
-Replace `defineMcpHandler` configuration files with named servers in `mcp.servers`:
+用 `mcp.servers` 中的具名服务器替换 `defineMcpHandler` 配置文件：
 
 ```ts [nuxt.config.ts]
 export default defineNuxtConfig({
@@ -49,68 +49,68 @@ export default defineNuxtConfig({
 })
 ```
 
-Move `server/mcp/handlers/admin/{tools,resources,prompts}` into `server/mcp-admin/{tools,resources,prompts}`. Remove the old `index.ts` handler configuration files. Every endpoint discovers only its own roots; `defaultHandlerStrategy` and global handler-attribution filters are removed.
+将 `server/mcp/handlers/admin/{tools,resources,prompts}` 移至 `server/mcp-admin/{tools,resources,prompts}`。移除旧的 `index.ts` 处理程序配置文件。每个端点只在自己的根目录中发现定义。`defaultHandlerStrategy` 和全局处理程序归属筛选器都已移除。
 
-For live authentication, reference a file default-exporting `defineMcpAuth({ validate })` options; see [runtime authentication](https://mcp-toolkit.nuxt.dev/1.x/servers/server-file#a-separate-auth-file). Other callbacks or explicit definition collections can use `createMcpHandler(...)` in a normal Nuxt route. Native Nuxt middleware runs before the engine and its context reaches definitions.
+若要在运行时验证身份，请引用一个默认导出 `defineMcpAuth({ validate })` 选项的文件，详见[运行时身份验证](https://mcp-toolkit.nuxt.dev/1.x/servers/server-file#a-separate-auth-file)。其他回调或显式定义集合可以在普通 Nuxt 路由中使用 `createMcpHandler(...)`。原生 Nuxt 中间件在引擎之前运行，其上下文会传递给定义。
 
 ## 资源和提示词
 
-Use `uriTemplate` instead of an SDK `ResourceTemplate`. Template `list` returns descriptors directly. Resource `mimeType`, `icons`, and `_meta` are top-level fields. Replace the `file` shorthand with an explicit URI and handler or a Nitro server asset.
+用 `uriTemplate` 代替 SDK 的 `ResourceTemplate`。模板的 `list` 直接返回描述符。资源的 `mimeType`、`icons` 和 `_meta` 均为顶层字段。请用显式的 URI 和处理程序或 Nitro 服务器资源替换 `file` 简写。
 
-Prompt strings become user messages. Return an explicit `messages` result for an assistant role. Replace `completable()` with an `arguments` entry carrying a completion callback.
+提示词返回的字符串会成为用户消息。要使用助手角色，请显式返回 `messages` 结果。请用带补全回调的 `arguments` 条目替换 `completable()`。
 
-## Authorization and catalogs
+## 授权与目录清单
 
-`enabled(event)` is removed. Put sensitive catalogs on separately authenticated endpoints. Use verified OAuth claims and definition `scopes` to authorize invocation, enumeration, and completion. Static metadata stays listed when only scopes are required.
+`enabled(event)` 已移除。请将敏感目录清单放在独立进行身份验证的端点上。使用已验证的 OAuth 声明和定义中的 `scopes` 来授权调用、枚举和补全。如果只要求作用域，仍会列出静态元数据。
 
-Import a generated server from `@nuxtjs/mcp-toolkit/servers` and read its `definitions` array. Filter summaries with ordinary array operations. The `listMcp*` and `getMcp*` query helpers are removed. `X-MCP-Tools` still narrows a client's tool selection and never grants access.
+从 `@nuxtjs/mcp-toolkit/servers` 导入生成的服务器，并读取其 `definitions` 数组。使用普通数组操作筛选摘要。`listMcp*` 和 `getMcp*` 查询辅助函数已移除。`X-MCP-Tools` 仍可缩小客户端选择工具的范围，但不会授予访问权限。
 
-Configure OAuth in each server's `index.ts` with `defineMcpServer({ oauth })`; `mcp.oauth` in `nuxt.config.ts` is refused. The module mounts protected-resource metadata and verifies resource-bound access tokens. Provider login and token issuance remain with the authorization server. See [OAuth setup](https://mcp-toolkit.nuxt.dev/1.x/authentication/oauth).
+在各服务器的 `index.ts` 中通过 `defineMcpServer({ oauth })` 配置 OAuth。模块会拒绝 `nuxt.config.ts` 中的 `mcp.oauth`。模块负责挂载受保护资源元数据并验证绑定到资源的访问令牌。提供商登录和令牌颁发仍由授权服务器负责。参阅 [OAuth 设置](https://mcp-toolkit.nuxt.dev/1.x/authentication/oauth)。
 
-## State and client compatibility
+## 状态与客户端兼容性
 
-Use `session: true` for legacy engine sessions. Modern clients use request context and continuations. Store durable application state by verified user or tenant identity, independently of a particular MCP connection. The old session-storage helpers are removed.
+使用 `session: true` 启用旧版引擎会话。新版客户端使用请求上下文和续执行机制。需要持久化的应用状态请按已验证的用户或租户身份保存，避免依赖特定的 MCP 连接。旧的会话存储辅助函数已移除。
 
-The default `era: 'dual'` supports modern and 2025 Streamable HTTP clients. Ordinary tools, resources, and prompts work in both modes. Input-required continuations require modern capabilities; expose ordinary arguments or instructions for older clients. Do not assume every client supports interactive requests.
+默认的 `era: 'dual'` 同时支持新版和 2025 年版 Streamable HTTP 客户端。普通工具、资源和提示词都能在两种模式下使用。要求补充输入后继续执行的流程需要新版能力，请为旧版客户端提供普通参数或说明。不要假设所有客户端都支持交互式请求。
 
-The continuation helpers work on every engine. Use `defineRequestState` for signed state, validate resumed input, and reauthorize the operation. Signed state is visible to its holder and is not automatically single-use.
+续执行辅助函数适用于所有引擎。请使用 `defineRequestState` 为状态签名，验证恢复执行时的输入，并再次授权操作。持有签名状态的调用方可以查看其内容，且系统不会自动限制为仅使用一次。
 
-## Keep output schemas and move caching to services
+## 保留输出模式，并将缓存移至服务
 
-`outputSchema` remains supported, with return-type inference and runtime validation. Use a complete schema such as `z.object({ total: z.number() })` and return its data directly. No-argument tools omit `inputSchema` rather than adding `z.object({})`.
+仍然支持 `outputSchema`，包括返回类型推断和运行时验证。请使用 `z.object({ total: z.number() })` 等完整模式，直接返回符合模式的数据。没有参数的工具请省略 `inputSchema`，不要添加 `z.object({})`。
 
-Replace per-tool `cache: '10m'` with a Nitro cached application function using `maxAge: 600` seconds and an explicit `swr` setting. Keep that function outside the handler; check current authorization before calling it, and include verified identity in the key for private data. See the [complete cached product example](https://mcp-toolkit.nuxt.dev/1.x/advanced/runtime/caching#cache-public-data).
+将单个工具上的 `cache: '10m'` 改为使用 Nitro 缓存的应用函数，设置 `maxAge: 600` 秒，并显式指定 `swr`。将函数放在处理程序外，调用前检查当前授权。对于私有数据，请将已验证的身份纳入缓存键。参阅[完整的产品缓存示例](https://mcp-toolkit.nuxt.dev/1.x/advanced/runtime/caching#cache-public-data)。
 
-JSON Schema’s `examples` annotation can describe expected inputs. Zod 4 emits it from `.meta({ examples })`. See [annotations and metadata](https://mcp-toolkit.nuxt.dev/1.x/core/tools/annotations-metadata) for the distinction between schema examples, custom `_meta.inputExamples`, and MCP metadata.
+JSON Schema 的 `examples` 注解可描述期望的输入。Zod 4 通过 `.meta({ examples })` 输出此注解。关于模式示例、自定义 `_meta.inputExamples` 和 MCP 元数据的区别，请参阅[注解与元数据](https://mcp-toolkit.nuxt.dev/1.x/core/tools/annotations-metadata)。
 
-## Removed runtime helpers
+## 已移除的运行时辅助函数
 
-- Code Mode and `experimental_codeMode`; remove `secure-exec` when no other feature needs it.
-- `useMcpServer`, `getSdkServer`, direct SDK registration, and SDK callback-extra types.
-- `useMcpSession` and `invalidateMcpSession`; use explicit application storage.
-- `useMcpElicitation`; use the engine's input-request helpers with capability checks.
-- `useMcpLogger`; use `event.context.mcp.log` for client logging and the built-in tracing, the `evlog()` observer, or your own, for server diagnostics.
-- `mcp:server:created`, `mcp:config:resolved`, and `mcp:definitions:paths`.
-- Per-definition `cache: '5m'`; cache application services with Nitro utilities.
+- Code Mode 和 `experimental_codeMode`。如果没有其他功能需要 `secure-exec`，请将其移除。
+- `useMcpServer`、`getSdkServer`、直接通过 SDK 注册的方式以及 SDK 回调的额外参数类型。
+- `useMcpSession` 和 `invalidateMcpSession`。请显式使用应用存储。
+- `useMcpElicitation`。请使用引擎中带有能力检查的输入请求辅助函数。
+- `useMcpLogger`。请使用 `event.context.mcp.log` 记录客户端日志，使用内置追踪功能、`evlog()` 观察器或自定义观察器进行服务器诊断。
+- `mcp:server:created`、`mcp:config:resolved` 和 `mcp:definitions:paths`。
+- 单个定义上的 `cache: '5m'`。请使用 Nitro 工具函数缓存应用服务。
 
-`mcp:tool:called` remains available for configured endpoints, next to `mcp:request`, `mcp:operation`, and `mcp:auth` hooks. `onToolCall` is replaced by `observers`. A listener or observer error is logged and no longer reaches the caller. Use the built-in tracing or the `evlog()` observer for server diagnostics; protocol Logging is deprecated. The old typed `inputExamples` helper is not currently available. Use schema examples for general documentation, or `_meta.inputExamples` only for a client integration that expects that custom convention; it is not a standard MCP input-example field.
+已配置的端点仍然可以使用 `mcp:tool:called`，以及 `mcp:request`、`mcp:operation` 和 `mcp:auth` 钩子。`onToolCall` 已由 `observers` 取代。监听器或观察器的错误会记录到日志，不再传给调用方。请使用内置追踪或 `evlog()` 观察器进行服务器诊断。协议日志功能已弃用。旧的带类型的 `inputExamples` 辅助选项当前不可用。一般文档说明请使用模式示例，仅当客户端集成要求使用自定义约定时才使用 `_meta.inputExamples`，该字段并非标准 MCP 输入示例字段。
 
-## MCP Apps are deferred
+## MCP Apps 推迟发布
 
-The 1.0 beta focuses on tools, resources, prompts, authentication, streaming, and MCP client compatibility. Built-in MCP Apps support is deferred.
+1.0 测试版专注于工具、资源、提示词、身份验证、流式传输和 MCP 客户端兼容性。内置 MCP Apps 支持已推迟发布。
 
-The beta removes:
+测试版移除了以下内容：
 
-- `defineMcpApp` and the `McpApp*` types.
-- `useMcpApp` and the `@nuxtjs/mcp-toolkit/app` entrypoint.
-- `mcp.apps` and `mcp.appsDir` configuration.
-- Automatic discovery of `app/mcp/*.vue`, Vue widget bundling, and host-bridge composables.
+- `defineMcpApp` 和 `McpApp*` 类型。
+- `useMcpApp` 和 `@nuxtjs/mcp-toolkit/app` 入口。
+- `mcp.apps` 和 `mcp.appsDir` 配置。
+- 自动发现 `app/mcp/*.vue`、打包 Vue 小组件以及与宿主通信的组合式函数。
 
-Files under `app/mcp` no longer generate tools or `ui://mcp-app/*` resources. Remove configuration and imports for the built-in integration.
+`app/mcp` 下的文件不再生成工具或 `ui://mcp-app/*` 资源。请移除内置集成的配置和导入。
 
-## Move handlers into tools
+## 将处理程序移入工具
 
-Move the server-side logic from each `defineMcpApp` handler into a file under `server/mcp/tools`. The tool returns ordinary MCP data:
+将每个 `defineMcpApp` 处理程序中的服务器端逻辑移到 `server/mcp/tools` 下的文件中。工具返回普通的 MCP 数据：
 
 ```ts [server/mcp/tools/status.ts]
 import { defineMcpTool } from '@nuxtjs/mcp-toolkit/server'
@@ -121,10 +121,10 @@ export default defineMcpTool({
 })
 ```
 
-The client can call `status` as a regular tool. The beta does not generate or render a Vue widget for its result.
+客户端可以像普通工具一样调用 `status`。测试版不会为它的结果生成或渲染 Vue 小组件。
 
-General resources and custom metadata remain available. Apps may return as a separately reviewed integration. Applications that require the existing built-in widget integration can remain on the 0.x release while testing the beta separately.
+通用资源和自定义元数据仍然可用。Apps 将来可能作为单独审查的集成重新推出。需要现有内置小组件集成的应用可以继续使用 0.x 版本，另行测试新版。
 
-## Verify your migrated application
+## 验证迁移后的应用
 
-Run Nuxt preparation and your type checker, then test the built application with modern and legacy clients. Include scopes, private ownership, wrong/expired tokens, resource enumeration, prompt completion, streaming disconnects, and interaction capability fallbacks. See [testing](https://mcp-toolkit.nuxt.dev/1.x/advanced/tooling/testing).
+运行 Nuxt 准备命令和类型检查器，然后使用新旧客户端测试构建后的应用。请覆盖作用域、私有数据所有权、错误或过期的令牌、资源枚举、提示词补全、流式传输断开连接以及交互能力的回退方案。参阅[测试](https://mcp-toolkit.nuxt.dev/1.x/advanced/tooling/testing)。

@@ -17,13 +17,13 @@ const { version } = useDocsVersion()
 const beta = DOCS_VERSIONS.find(v => v.prerelease)
 const notice = computed(() => {
   if (version.value.prerelease) {
-    return { beta: true, label: 'Beta', text: 'APIs may change', more: ' before the stable release', link: `${DEFAULT_DOCS_VERSION.label} docs`, to: `/${DEFAULT_DOCS_VERSION.slug}` }
+    return { beta: true, label: '测试版', text: 'API 可能变化', more: '，直至稳定版发布', link: `${DEFAULT_DOCS_VERSION.label} 文档`, to: `/${DEFAULT_DOCS_VERSION.slug}` }
   }
   if (beta) {
-    return { beta: false, label: 'New', text: `${beta.label} is in beta`, more: `, ${version.value.label} stays stable`, link: `Try ${beta.label}`, to: `/${beta.slug}` }
+    return { beta: false, label: '新版', text: `${beta.label} 正在测试`, more: `，${version.value.label} 仍为稳定版`, link: `试用 ${beta.label}`, to: `/${beta.slug}` }
   }
   if (version.value.slug !== DEFAULT_DOCS_VERSION.slug) {
-    return { beta: false, label: 'Older version', text: `You are reading the ${version.value.label} docs`, more: `, and ${DEFAULT_DOCS_VERSION.label} is the current release`, link: `${DEFAULT_DOCS_VERSION.label} docs`, to: `/${DEFAULT_DOCS_VERSION.slug}` }
+    return { beta: false, label: '旧版', text: `您正在阅读 ${version.value.label} 文档`, more: `，当前版本为 ${DEFAULT_DOCS_VERSION.label}`, link: `${DEFAULT_DOCS_VERSION.label} 文档`, to: `/${DEFAULT_DOCS_VERSION.slug}` }
   }
   return undefined
 })

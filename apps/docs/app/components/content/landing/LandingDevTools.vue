@@ -10,18 +10,18 @@ defineProps<{
 const highlights = [
   {
     icon: 'i-lucide-list-tree',
-    title: 'Inspect live catalogs',
-    description: 'Browse every discovered tool, resource, and prompt across all servers.',
+    title: '查看实时目录清单',
+    description: '浏览从所有服务器发现的工具、资源和提示词。',
   },
   {
     icon: 'i-lucide-play',
-    title: 'Run with generated forms',
-    description: 'Invoke handlers with schema-generated inputs straight from Nuxt DevTools.',
+    title: '使用自动生成的表单运行',
+    description: '在 Nuxt DevTools 中直接使用根据模式生成的输入来调用处理程序。',
   },
   {
     icon: 'i-lucide-code-xml',
-    title: 'Verify raw JSON-RPC',
-    description: 'Inspect structured payloads, validation errors, and headers in real time.',
+    title: '验证原始 JSON-RPC',
+    description: '实时查看结构化载荷、验证错误和请求头。',
   },
 ] as const
 </script>
@@ -88,13 +88,13 @@ const highlights = [
         class="flex items-center justify-between gap-3 border-t border-default px-5 py-3 bg-default"
       >
         <span class="font-mono text-[11px] text-dimmed">
-          Included in Nuxt DevTools during development
+          开发期间内置于 Nuxt DevTools
         </span>
         <NuxtLink
           :to="to"
           class="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-primary transition-colors motion-reduce:transition-none"
         >
-          <span>{{ linkLabel || 'Read the Inspector docs' }}</span>
+          <span>{{ linkLabel || '阅读 Inspector 文档' }}</span>
           <UIcon
             name="i-lucide-arrow-right"
             class="size-3.5 text-primary"

@@ -85,7 +85,7 @@ function copySkillsCommand() {
       <div class="flex flex-wrap items-center gap-2">
         <UButton
           v-if="linkTo"
-          :label="linkLabel || 'Get Started'"
+          :label="linkLabel || '开始使用'"
           :to="linkTo"
           size="lg"
           trailing-icon="i-lucide-arrow-right"

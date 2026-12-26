@@ -1,23 +1,23 @@
-# Endpoints — 1.0
+# 端点 — 1.0
 
-Contents:
+目录
 
-- Use the default server
-- Add named servers
-- Override inherited options
-- Export the Nuxt handler
-- Choose a route in configuration
-- Keep installation links explicit
-- Export a reusable definition
-- Compose an endpoint
-- Keep identity in the current event
-- Notify the serving endpoint
-- Runtime authentication with discovery
-- Colocated server configuration
+- 使用默认服务器
+- 添加具名服务器
+- 覆盖继承的选项
+- 导出 Nuxt 处理程序
+- 在配置中选择路由
+- 显式启用安装链接
+- 导出可复用的定义
+- 组合端点
+- 在当前事件中保存身份
+- 通知提供服务的端点
+- 自动发现与运行时身份验证
+- 在服务器目录中配置服务器
 
-## Use the default server
+## 使用默认服务器
 
-Without a `servers` option, the module creates one server from its top-level options. It scans `server/mcp` and mounts `/mcp` unless you override `dir` or `route`.
+未提供 `servers` 选项时，模块会根据顶层选项创建一台服务器。它默认扫描 `server/mcp` 并挂载 `/mcp`，除非您覆盖了 `dir` 或 `route`。
 
 ```ts [nuxt.config.ts]
 export default defineNuxtConfig({
@@ -26,9 +26,9 @@ export default defineNuxtConfig({
 })
 ```
 
-A browser opening the endpoint (`GET`/`HEAD` with `Accept: text/html` and no `text/event-stream`) gets a `302` to `browserRedirect`, which defaults to `/` as in 0.x. Set it to a site path or `http(s)` URL in `nuxt.config.ts` or `defineMcpServer()`, or `false` to answer `406` instead. MCP clients and `<route>/server-card`, `/deeplink`, `/badge.svg` and OAuth routes are never redirected.
+浏览器打开端点时（带有 `Accept: text/html` 且没有 `text/event-stream` 的 `GET`/`HEAD` 请求），会收到重定向到 `browserRedirect` 的 `302` 响应，默认目标与 0.x 一样是 `/`。可在 `nuxt.config.ts` 或 `defineMcpServer()` 中将其设置为站内路径或 `http(s)` URL，设为 `false` 则改为返回 `406`。MCP 客户端及 `<route>/server-card`、`/deeplink`、`/badge.svg` 和 OAuth 路由不会被重定向。
 
-## Add named servers
+## 添加具名服务器
 
 ```ts [nuxt.config.ts]
 export default defineNuxtConfig({
@@ -45,19 +45,19 @@ export default defineNuxtConfig({
 })
 ```
 
-The key `default` uses the top-level route and defaults to the directory `mcp`. Other keys default to `<route>/<key>` and `mcp-<key>`. Set `route` and `dir` explicitly when another layout is clearer.
+`default` 键使用顶层路由，目录默认为 `mcp`。其他键的路由和目录默认为 `<route>/<key>` 和 `mcp-<key>`。如果采用其他布局更清晰，可以显式设置 `route` 和 `dir`。
 
-When `servers` is present, only the configured entries exist. A configuration containing only `admin` does not also create a public `/mcp` server.
+指定了 `servers` 后，只会创建已配置的条目。仅包含 `admin` 的配置不会再额外创建公共 `/mcp` 服务器。
 
-## Override inherited options
+## 覆盖继承的选项
 
-Each entry inherits the top-level server options. Keep shared identity fields at the top level and put authentication on the intended endpoint. Do not set top-level `auth` and then override a named endpoint with `oauth`: that endpoint would inherit both, which is rejected. Configure those mechanisms per server when they differ.
+各条目会继承顶层的服务器选项。请将共享的标识字段留在顶层，在目标端点上配置身份验证。不要设置顶层 `auth` 后再用 `oauth` 覆盖某个具名端点，否则该端点会同时继承两者，配置将被拒绝。如果验证机制不同，请按服务器分别配置。
 
-A server scans each configured root through all Nuxt layers. The app's file wins over the same relative file in an extended layer. See [directory ownership](https://mcp-toolkit.nuxt.dev/1.x/servers/directories-layers).
+服务器会在所有 Nuxt 层中扫描每个已配置的根目录。对于相对路径相同的文件，应用自身的文件优先于扩展层中的文件。参阅[目录归属](https://mcp-toolkit.nuxt.dev/1.x/servers/directories-layers)。
 
-The old `server/mcp/index.ts` and `server/mcp/handlers/*/index.ts` endpoint conventions are removed. See [migration](https://mcp-toolkit.nuxt.dev/1.x/getting-started/migration#endpoints-handlers-become-servers).
+旧的 `server/mcp/index.ts` 和 `server/mcp/handlers/*/index.ts` 端点约定已移除。参阅[迁移](https://mcp-toolkit.nuxt.dev/1.x/getting-started/migration#endpoints-handlers-become-servers)。
 
-## Export the Nuxt handler
+## 导出 Nuxt 处理程序
 
 ```ts [server/routes/private-mcp.ts]
 import { z } from 'zod'
@@ -77,13 +77,13 @@ export default createMcpHandler({
 })
 ```
 
-This mounts `/private-mcp`. Use a route without a `.get` or `.post` suffix so the MCP engine can receive every supported HTTP method. Avoid mounting a configured server on the same path.
+这会挂载 `/private-mcp`。请使用不带 `.get` 或 `.post` 后缀的路由，以便 MCP 引擎接收所有支持的 HTTP 方法。避免在同一路径上挂载已配置的服务器。
 
-The Nuxt helper carries the current request and middleware context into H3 v2 and relays streamed-response disconnects. Importing the standalone runtime handler directly into a Nitro 2 Nuxt route skips that integration.
+Nuxt 辅助函数会将当前请求和中间件上下文带入 H3 v2，并转发流式响应的断开信号。将独立运行时的处理程序直接导入 Nitro 2 的 Nuxt 路由会跳过这项集成。
 
-## Choose a route in configuration
+## 在配置中选择路由
 
-For file discovery, choose an explicit route on a server:
+使用文件发现时，请在服务器上显式指定路由：
 
 ```ts [nuxt.config.ts]
 export default defineNuxtConfig({
@@ -97,17 +97,17 @@ export default defineNuxtConfig({
 })
 ```
 
-A route name does not grant authorization. Configure authentication independently and use verified scopes for private operations.
+路由名称不会授予访问权限。请单独配置身份验证，并对私有操作使用经过验证的作用域。
 
-## Keep installation links explicit
+## 显式启用安装链接
 
-With `mcp: { install: true }`, the module mounts `<route>/deeplink` and `<route>/badge.svg` for every server in `mcp.servers` except those with `discovery: false`; `install` on a server overrides both. 0.x mounted them always, so a migrated app needs `install: true` for its install buttons and badges. A manually composed route does not gain them; build links with `mcpInstallLink` and `mcpInstallBadge` from `@nuxtjs/mcp-toolkit/install`, or publish a client configuration for it.
+启用 `mcp: { install: true }` 后，模块会挂载 `<route>/deeplink` 和 `<route>/badge.svg`，应用于 `mcp.servers` 中除设置了 `discovery: false` 以外的所有服务器。服务器自身的 `install` 会覆盖这两项设置。0.x 始终会挂载这些路由，因此迁移后的应用需要设置 `install: true` 来启用安装按钮和徽章。手动组合的路由不会自动获得这些路由。请使用 `@nuxtjs/mcp-toolkit/install` 中的 `mcpInstallLink` 和 `mcpInstallBadge` 构建链接，或为其发布客户端配置。
 
-`mcp: { discovery: true }` publishes every server in `mcp.servers` at `<route>/server-card`, lists it in `/.well-known/ai-catalog.json`, and contributes those links automatically to `nuxt-agent-discovery` via `agent-discovery:extend` when installed; set `discovery: false` on a server whose URL must not be advertised, which also leaves it out of `/llms.txt` (`llms`) and the install routes (`install`) unless the server sets those itself. The card holds the server's identity and URL, never its tools.
+`mcp: { discovery: true }` 会将 `mcp.servers` 中的每台服务器发布到 `<route>/server-card`，并在 `/.well-known/ai-catalog.json` 中列出。如果已安装 `nuxt-agent-discovery`，还会通过 `agent-discovery:extend` 自动添加这些链接。对于不应公开 URL 的服务器，请设置 `discovery: false`。除非服务器自行指定，否则这也会将它从 `/llms.txt`（`llms`）和安装路由（`install`）中排除。卡片包含服务器的身份信息和 URL，不含工具。
 
-See [sharing definitions](https://mcp-toolkit.nuxt.dev/1.x/servers/composition), [OAuth metadata](https://mcp-toolkit.nuxt.dev/1.x/authentication/oauth), and [connection options](https://mcp-toolkit.nuxt.dev/1.x/getting-started/connection).
+参阅[共享定义](https://mcp-toolkit.nuxt.dev/1.x/servers/composition)、[OAuth 元数据](https://mcp-toolkit.nuxt.dev/1.x/authentication/oauth)和[连接选项](https://mcp-toolkit.nuxt.dev/1.x/getting-started/connection)。
 
-## Export a reusable definition
+## 导出可复用的定义
 
 ```ts [server/shared-mcp/greet.ts]
 import { z } from 'zod'
@@ -123,7 +123,7 @@ export default defineMcpTool({
 })
 ```
 
-## Compose an endpoint
+## 组合端点
 
 ```ts [server/routes/shared-mcp.ts]
 import { createMcpHandler } from '@nuxtjs/mcp-toolkit/server'
@@ -138,26 +138,26 @@ export default createMcpHandler({
 })
 ```
 
-Place manually shared definitions outside auto-discovered roots when automatic registration is unwanted. Give them explicit names because manual composition does not infer filenames.
+如果不希望自动注册，请将手动共享的定义放在自动发现的根目录之外。请显式命名，因为手动组合不会根据文件名推断名称。
 
-Collections can be readonly. A factory is optional when it helps inject an application service; exporting a definition directly is sufficient for ordinary reuse.
+集合可以是只读的。需要注入应用服务时可以使用工厂函数，普通的复用场景下直接导出定义即可。
 
-## Keep identity in the current event
+## 在当前事件中保存身份
 
-A shared definition receives the current request context and the serving endpoint's notifier. Never capture a caller's identity or token while constructing a shared definition. Resolve identity on each invocation and constrain the application query to that user or tenant.
+共享定义会收到当前请求的上下文和提供服务的端点的通知器。切勿在构造共享定义时捕获调用方身份或令牌。请在每次调用时解析身份，并将应用查询范围限制到相应用户或租户。
 
-Do not treat a shared catalog or a tool allowlist as authorization. Keep endpoint credentials, required scopes, and application ownership checks explicit. Keep service caching keyed by all data-selection arguments, including verified identity for private results.
+不要把共享目录清单或工具允许列表当成授权。请明确配置端点凭据、所需作用域和应用所有权检查。服务缓存键应包含所有用于选择数据的参数，私有结果还需包含已验证的身份。
 
-## Notify the serving endpoint
+## 通知提供服务的端点
 
-Notifications are off by default so servers that never push changes do not hold idle `subscriptions/listen` streams open. Set `notifications: true` on the server to enable `event.context.mcp.notifier` and `handler.notify`. Inside a definition, use `event.context.mcp.notifier` for catalog or resource changes. Outside a callback, use the generated endpoint's `notify`. The engine's `event.context.mcp.notify` remains its request-scoped callable function.
+通知默认关闭，以免从不推送变更的服务器保持空闲的 `subscriptions/listen` 流。请在服务器上设置 `notifications: true`，启用 `event.context.mcp.notifier` 和 `handler.notify`。在定义内部，使用 `event.context.mcp.notifier` 通知目录清单或资源变更。在回调外部，使用生成端点的 `notify`。引擎的 `event.context.mcp.notify` 仍然是作用域限定在当前请求内的可调用函数。
 
-See [catalog notifications](https://mcp-toolkit.nuxt.dev/1.x/advanced/runtime/notifications) and [directory ownership](https://mcp-toolkit.nuxt.dev/1.x/servers/directories-layers).
+参阅[目录清单通知](https://mcp-toolkit.nuxt.dev/1.x/advanced/runtime/notifications)和[目录归属](https://mcp-toolkit.nuxt.dev/1.x/servers/directories-layers)。
 
-## Runtime authentication with discovery
+## 自动发现与运行时身份验证
 
-An endpoint's `auth` accepts a server-only file path, resolved from the project root (Nuxt aliases and absolute paths also work). The file default-exports `defineMcpAuth({ schemes: ['bearer'], validate })` from `@nuxtjs/mcp-toolkit/server`; `validate` receives the engine credentials and MCP event on each request. Use `useRuntimeConfig()` from `nuxt/server` inside that callback for Nuxt secrets. Keep definitions under the configured `dir`; no manual tool imports or route middleware are needed. Static token options are build-time data. Auth module errors refuse requests, and `auth` cannot be combined with `oauth`.
+端点的 `auth` 接受仅在服务器端使用的文件路径。路径相对于项目根目录解析，也支持 Nuxt 别名和绝对路径。该文件默认导出来自 `@nuxtjs/mcp-toolkit/server` 的 `defineMcpAuth({ schemes: ['bearer'], validate })` 选项。每次请求时，`validate` 接收引擎凭据和 MCP 事件。请在回调中使用 `nuxt/server` 提供的 `useRuntimeConfig()` 获取 Nuxt 密钥。将定义保留在配置的 `dir` 下，无需手动导入工具或使用路由中间件。静态令牌选项属于构建时数据。身份验证模块报错时会拒绝请求，并且 `auth` 不能与 `oauth` 同时使用。
 
-## Colocated server configuration
+## 在服务器目录中配置服务器
 
-Prefer `server/mcp/index.ts` or `server/mcp-admin/index.ts`, default-exporting `defineMcpServer()` from `@nuxtjs/mcp-toolkit/server`, for metadata, instructions and runtime auth callbacks. Keep only routing and directory selection in `mcp.servers`. The index overrides module defaults, with the first configured root containing an index winning across layers. Do not combine index auth with module auth or OAuth. Tools, resources and prompts stay discovered from that endpoint's own directories; do not reintroduce manual definition imports.
+建议使用 `server/mcp/index.ts` 或 `server/mcp-admin/index.ts` 来保存元数据、指令和运行时身份验证回调，默认导出来自 `@nuxtjs/mcp-toolkit/server` 的 `defineMcpServer()`。请在 `mcp.servers` 中只保留路由和目录选择。索引文件会覆盖模块默认值。跨层查找时，使用已配置的根目录中第一个包含索引的目录。不要将索引文件中的身份验证与模块身份验证或 OAuth 混用。仍应从端点自己的目录中发现工具、资源和提示词，不要重新引入手动导入定义的方式。

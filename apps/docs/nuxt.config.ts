@@ -179,7 +179,14 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
 
   site: {
+    url: 'https://nuxt-mcp-toolkit.zhcndoc.com',
     name: 'Nuxt MCP Toolkit 中文文档',
+  },
+
+  fonts: {
+    families: [
+      { name: 'AR PL SungtiL GB', provider: 'local', weights: [400], styles: ['normal'], global: true, preload: false },
+    ],
   },
 
   mdc: {
@@ -278,7 +285,10 @@ export default defineNuxtConfig({
       scan: true,
       includeCustomCollections: true,
     },
-    provider: 'iconify',
+    serverBundle: {
+      collections: ['lucide', 'simple-icons', 'vscode-icons'],
+    },
+    provider: 'server',
   },
 
   llms: {

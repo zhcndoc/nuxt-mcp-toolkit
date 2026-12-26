@@ -17,14 +17,14 @@ interface Scenario {
   hooks: Fired[]
 }
 
-const auth: Fired = { hook: 'mcp:auth', payload: 'stage: authenticate · outcome: granted', note: 'on a server with authentication' }
+const auth: Fired = { hook: 'mcp:auth', payload: 'stage: authenticate · outcome: granted', note: '在启用了身份验证的服务器上' }
 
 const scenarios: Scenario[] = [
   {
     id: 'success',
     label: 'success',
     tone: 'success',
-    summary: 'The handler returned a result.',
+    summary: '处理程序返回了结果。',
     hooks: [
       { hook: 'mcp:request', payload: 'server, method, startedAt' },
       auth,
@@ -38,7 +38,7 @@ const scenarios: Scenario[] = [
     id: 'tool_error',
     label: 'tool_error',
     tone: 'error',
-    summary: 'The tool returned an isError result: a failure it handled.',
+    summary: '工具返回了 isError 结果，表示它已自行处理该失败。',
     hooks: [
       { hook: 'mcp:request', payload: 'server, method, startedAt' },
       auth,
@@ -52,7 +52,7 @@ const scenarios: Scenario[] = [
     id: 'error',
     label: 'error',
     tone: 'error',
-    summary: 'The handler threw. The client receives an isError result, and end.error holds the original value.',
+    summary: '处理程序抛出了错误。客户端收到 isError 结果，end.error 保留原始值。',
     hooks: [
       { hook: 'mcp:request', payload: 'server, method, startedAt' },
       auth,
@@ -66,27 +66,27 @@ const scenarios: Scenario[] = [
     id: 'refused',
     label: 'refused',
     tone: 'warning',
-    summary: 'The token lacked a scope the tool declares. The scope decision reaches mcp:auth before the operation ends, and no result settles.',
+    summary: '令牌缺少工具声明的作用域。作用域检查的决策在操作结束前传到了 mcp:auth，工具没有返回结果。',
     hooks: [
       { hook: 'mcp:request', payload: 'server, method, startedAt' },
       auth,
       { hook: 'mcp:operation', payload: 'kind: tool · name: ban-user' },
       { hook: 'mcp:auth', payload: 'stage: scope · outcome: denied · missing: [admin]', tone: 'warning' },
       { hook: 'mcp:operation:end', payload: 'outcome: refused · code: -32003', tone: 'warning' },
-      { hook: 'mcp:request:end', payload: 'status: 403 (200 on a legacy request)' },
+      { hook: 'mcp:request:end', payload: 'status: 403（旧版请求中为 200）' },
     ],
   },
   {
     id: 'input_required',
     label: 'input_required',
     tone: 'success',
-    summary: 'The tool asked the client for more input. The next round is a new request with its own operation.',
+    summary: '工具要求客户端提供更多输入。下一轮是一个有独立操作的新请求。',
     hooks: [
       { hook: 'mcp:request', payload: 'server, method, startedAt' },
       auth,
       { hook: 'mcp:operation', payload: 'kind: tool · name: refund' },
       { hook: 'mcp:operation:end', payload: 'outcome: input_required · result' },
-      { hook: 'mcp:tool:called', payload: 'name, result (input required), durationMs' },
+      { hook: 'mcp:tool:called', payload: 'name, result（需要输入）, durationMs' },
       { hook: 'mcp:request:end', payload: 'status: 200' },
     ],
   },
@@ -94,13 +94,13 @@ const scenarios: Scenario[] = [
     id: 'cancelled',
     label: 'cancelled',
     tone: 'muted',
-    summary: 'The client went away or cancelled the request while the handler ran.',
+    summary: '处理程序运行期间，客户端断开了连接或取消了请求。',
     hooks: [
       { hook: 'mcp:request', payload: 'server, method, startedAt' },
       auth,
       { hook: 'mcp:operation', payload: 'kind: tool · name: export-orders' },
       { hook: 'mcp:operation:end', payload: 'outcome: cancelled' },
-      { hook: 'mcp:tool:called', payload: 'name, result, durationMs', note: 'only if the handler still returned a result' },
+      { hook: 'mcp:tool:called', payload: 'name, result, durationMs', note: '仅当处理程序仍然返回了结果时' },
       { hook: 'mcp:request:end', payload: 'status, durationMs' },
     ],
   },
@@ -108,7 +108,7 @@ const scenarios: Scenario[] = [
     id: 'unauthenticated',
     label: '401',
     tone: 'muted',
-    summary: 'Authentication refused the request, so no definition ran and no operation hook fires.',
+    summary: '请求未通过身份验证，因此没有运行任何定义，也没有触发操作钩子。',
     hooks: [
       { hook: 'mcp:request', payload: 'server, method, startedAt' },
       { hook: 'mcp:auth', payload: 'stage: authenticate · outcome: denied · reason: expired', tone: 'warning' },
@@ -125,18 +125,18 @@ const selectedId = ref('success')
 <template>
   <figure
     class="my-6 border border-default bg-default not-prose"
-    aria-label="Which runtime hooks fire, in order, for each operation outcome"
+    aria-label="各种操作结果会按什么顺序触发哪些运行时钩子"
   >
     <div class="flex items-center justify-between gap-2 border-b border-default bg-muted/40 px-4 py-2">
-      <span class="font-mono text-xs font-medium text-highlighted">Hooks for one tools/call</span>
-      <span class="font-mono text-[11px] text-dimmed">Select an outcome</span>
+      <span class="font-mono text-xs font-medium text-highlighted">一次 tools/call 触发的钩子</span>
+      <span class="font-mono text-[11px] text-dimmed">选择一种结果</span>
     </div>
 
     <div class="p-4">
       <div
         class="flex flex-wrap gap-1.5"
         role="tablist"
-        aria-label="Outcomes"
+        aria-label="操作结果"
       >
         <button
           v-for="scenario in scenarios"

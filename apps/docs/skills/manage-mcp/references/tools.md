@@ -1,17 +1,17 @@
-# Tool examples — 1.0 beta
+# 工具示例 — 1.0 测试版
 
-These examples use the current shared runtime. Keep full input/output schemas when data benefits from them, and omit `inputSchema` for tools with no arguments. Names and titles come from filenames unless explicitly set.
+这些示例使用当前的共享运行时。在有助于处理数据时，请保留完整的输入和输出模式。无参数的工具则应省略 `inputSchema`。除非显式设置，否则名称和标题来自文件名。
 
-Contents:
+目录
 
-- Typed BMI calculator
-- Tool with no arguments
-- Cached external data with typed output
-- Schema examples
-- Results and errors
-- Agent feedback
+- 带类型的 BMI 计算器
+- 不带参数的工具
+- 缓存外部数据并返回带类型的输出
+- 模式示例
+- 结果与错误
+- 智能体反馈
 
-## Typed BMI calculator
+## 带类型的 BMI 计算器
 
 ```ts [server/mcp/tools/bmi-calculator.ts]
 import { z } from 'zod'
@@ -41,9 +41,9 @@ export default defineMcpTool({
 })
 ```
 
-`outputSchema` infers the callback's return shape and validates the result. Return its data directly: the toolkit emits the value the schema parsed, defaults and transforms applied, as `structuredContent` and a compact JSON text fallback. A return value that violates the advertised output schema is a protocol error. A non-object schema, such as `z.array(item)`, reaches 2025-era clients wrapped as `{ result }`; use an object schema when every client should see the same shape.
+`outputSchema` 推断回调的返回结构并验证结果。请直接返回符合模式的数据。工具包会将应用了默认值和转换后的解析值作为 `structuredContent` 发送，并附加紧凑的 JSON 文本作为后备。返回值不符合公布的输出模式会导致协议错误。对于 `z.array(item)` 等非对象模式，结果会包裹为 `{ result }` 后发送给 2025 年版客户端。若需所有客户端看到同样的结构，请使用对象模式。
 
-## Tool with no arguments
+## 不带参数的工具
 
 ```ts [server/mcp/tools/ping.ts]
 import { defineMcpTool } from '@nuxtjs/mcp-toolkit/server'
@@ -54,11 +54,11 @@ export default defineMcpTool({
 })
 ```
 
-Do not add an empty schema or an unused Zod import. A no-input handler receives `event` as its first argument if it needs request context. With an input schema, the signature is `(args, event)`.
+不要添加空模式或未使用的 Zod 导入。无输入的处理程序在需要请求上下文时，会通过第一个参数接收 `event`。使用输入模式时，签名为 `(args, event)`。
 
-## Cached external data with typed output
+## 缓存外部数据并返回带类型的输出
 
-For Nuxt 4 / Nitro 2 on Node:
+在 Node 上使用 Nuxt 4 / Nitro 2 时：
 
 ```ts [server/mcp/tools/get-product.ts]
 import { defineCachedFunction } from 'nitropack/runtime'
@@ -91,13 +91,13 @@ export default defineMcpTool({
 })
 ```
 
-Replace the example upstream URL. The default key hashes function arguments, so each product ID gets its own entry. `maxAge` is seconds; `swr: false` waits for fresh data after expiry. Parse upstream data before caching it. For standalone Nitro 3, import `defineCachedFunction` from `nitro/cache` and tool helpers from `nitro-mcp-toolkit`.
+请替换示例中的上游 URL。默认缓存键根据函数参数的哈希值生成，因此各产品 ID 都有自己的条目。`maxAge` 的单位为秒，`swr: false` 会在缓存过期后等待新数据。请先解析上游数据再缓存。独立使用 Nitro 3 时，从 `nitro/cache` 导入 `defineCachedFunction`，并从 `nitro-mcp-toolkit` 导入工具辅助函数。
 
-Cache application values rather than JSON-RPC responses. Authorize private operations on every invocation and include verified user/tenant identity in the cached function arguments. Do not capture identity in a shared closure or put the only access check inside a cached function.
+请缓存应用数据，避免缓存 JSON-RPC 响应。每次调用私有操作都要授权，并在缓存函数的参数中包含已验证的用户或租户身份。不要在共享闭包中捕获身份，也不要只在缓存函数内部执行访问检查。
 
-The beta does not accept the old tool-level `cache: '10m'` option. See [errors and caching](https://mcp-toolkit.nuxt.dev/1.x/advanced/runtime/caching) for storage, lifecycle, and client-cache distinctions. Worker lifecycle support must use the host's event/runtime; a toolkit MCP event inside Nitro 2 is not its native H3 v1 cache event.
+测试版不接受旧的工具级 `cache: '10m'` 选项。关于存储、生命周期和客户端缓存的区别，请参阅[错误与缓存](https://mcp-toolkit.nuxt.dev/1.x/advanced/runtime/caching)。支持 Worker 生命周期必须使用宿主的事件或运行时。在 Nitro 2 中，工具包的 MCP 事件不是原生 H3 v1 缓存事件。
 
-## Schema examples
+## 模式示例
 
 ```ts [server/mcp/tools/preview-search.ts]
 import { z } from 'zod'
@@ -116,22 +116,22 @@ export default defineMcpTool({
 })
 ```
 
-Zod's `.meta({ examples })` emits the JSON Schema `examples` annotation. Client use of examples varies.
+Zod 的 `.meta({ examples })` 会生成 JSON Schema 的 `examples` 注解。各客户端使用示例的方式有所不同。
 
-MCP `_meta` is a separate extension-metadata field. `_meta.inputExamples` is a custom convention, not a standard MCP input-example field. The 0.x top-level `inputExamples` helper is not in the current beta; do not generate it as though it exists. Use the custom metadata convention only for a client that expects it. See [annotations and metadata](https://mcp-toolkit.nuxt.dev/1.x/core/tools/annotations-metadata).
+MCP 的 `_meta` 是独立的扩展元数据字段。`_meta.inputExamples` 属于自定义约定，尚未成为标准 MCP 输入示例字段。当前测试版没有 0.x 中的顶层 `inputExamples` 辅助选项，请勿生成该选项。仅在客户端要求时使用上述自定义元数据约定。参阅[注解与元数据](https://mcp-toolkit.nuxt.dev/1.x/core/tools/annotations-metadata)。
 
-## Results and errors
+## 结果与错误
 
-Without an output schema, a plain object return is sent as `structuredContent` plus compact JSON text; arrays stay text only. Use `toolResult({ content, structuredContent })` for a full protocol envelope alongside an output schema. Without it, objects with fields named `content` or `isError` still mean schema data when an output schema exists. `imageResult` and `audioResult` create media blocks.
+未声明输出模式时，返回普通对象会发送 `structuredContent` 和紧凑的 JSON 文本，数组则只通过文本发送。若要在指定输出模式的同时返回完整的协议封装，请使用 `toolResult({ content, structuredContent })`。指定了输出模式但未使用该函数时，包含 `content` 或 `isError` 字段的对象仍会被视为模式数据。`imageResult` 和 `audioResult` 用于创建媒体块。
 
-Thrown H3 and evlog errors become `isError` results with their message, status and data, at any status. Any other thrown error is logged and answers the `mcp.TOOL_FAILED` evlog error (`The tool "<name>" failed on the server.`), except with `NODE_ENV=development`, where its message is sent. Throw evlog's `createError` (with `why` and `fix`) for anything the model should read. Arguments that fail input validation produce an `isError` result without invoking the handler. Unknown tools and invalid advertised output produce protocol errors. Keep private diagnostics in application logging.
+无论状态码为何，抛出的 H3 和 evlog 错误都会成为带有消息、状态码和数据的 `isError` 结果。其他抛出的错误会记录到日志，并返回 `mcp.TOOL_FAILED` 这一 evlog 错误（`The tool "<name>" failed on the server.`），仅在 `NODE_ENV=development` 时会发送原始消息。需要让模型读取的内容，请使用 evlog 的 `createError`（包含 `why` 和 `fix`）抛出。参数未通过输入验证时，会产生 `isError` 结果，处理程序不会运行。未知的工具和不符合已公布模式的输出会产生协议错误。请将私有诊断信息保存在应用日志中。
 
-Annotations describe behavior but never grant authorization. Use typed `group`, `tags`, and `scopes` properties; do not hand-build their generated `_meta` entries. For private catalog metadata, use independently authenticated endpoints.
+注解用于描述行为，不能授予权限。请使用带类型的 `group`、`tags` 和 `scopes` 属性，无需手动构建为其生成的 `_meta` 条目。对于私有的目录元数据，请使用独立进行身份验证的端点。
 
-## Agent feedback
+## 智能体反馈
 
 ```ts [nuxt.config.ts]
 mcp: { feedback: { webhook: { url: { env: 'FEEDBACK_WEBHOOK_URL' } } } }
 ```
 
-`feedback: true` adds a `send-feedback` tool to every server, appends a hint pointing at it to other tools' unexpected errors, logs each report and calls the `mcp:feedback` Nitro hook with `(report, event)`. Built-in destinations: `webhook` (JSON POST; URL and headers as strings or `{ env: 'NAME' }`, read at request time; the OAuth user and session are left out) and, in code, `send: sentry(Sentry)` from `@nuxtjs/mcp-toolkit/feedback`, which takes the app's own Sentry SDK (Sentry keys its client by SDK version) and calls `captureFeedback` with `mcp.*` tags. The toolkit does not group, deduplicate or open issues: do that in the hook or a downstream tool. For one server or `createMcpHandler`, pass `feedback: true` (or `feedback: false` to override a module default), or pass `feedback()` from `@nuxtjs/mcp-toolkit/feedback` for options and `send` functions. Agents fill `kind` and `summary` (required), `toolName` (`tool_name` also accepted), `impact`, `details`, `suggestion`, `task`; the tool answers `structuredContent` `{ message }` under an `outputSchema`, and is annotated `idempotentHint: false`; the toolkit adds id, time, server, client, OAuth subject, session, trace ID and `tool.exists`. Free text is scrubbed of tokens, credential values, emails, phone numbers, IP addresses, card numbers and US SSNs; a loop guard accepts 60 reports per minute per instance (`limit`). See [agent feedback](https://mcp-toolkit.nuxt.dev/1.x/observability/feedback).
+`feedback: true` 为每台服务器添加一个 `send-feedback` 工具，在其他工具的意外错误消息末尾附加指向它的提示，记录每份报告，并向 Nitro 的 `mcp:feedback` 钩子传入 `(report, event)`。内置目标包括 `webhook`（通过 POST 发送 JSON，URL 和请求头可使用字符串或 `{ env: 'NAME' }`，在请求时读取，省略 OAuth 用户和会话）和通过代码配置的 `@nuxtjs/mcp-toolkit/feedback` 中的 `send: sentry(Sentry)`。后者接收应用自己的 Sentry SDK（Sentry 按 SDK 版本区分客户端），并携带 `mcp.*` 标签调用 `captureFeedback`。工具包不会分组、去重或创建议题，请在钩子或下游工具中处理。对于单台服务器或 `createMcpHandler`，可传入 `feedback: true`（或传入 `feedback: false` 覆盖模块默认值），也可传入 `@nuxtjs/mcp-toolkit/feedback` 中的 `feedback()` 来指定选项和 `send` 函数。智能体填写 `kind` 和 `summary`（必填）、`toolName`（也接受 `tool_name`）、`impact`、`details`、`suggestion` 和 `task`。工具根据 `outputSchema` 以 `structuredContent` 的形式返回 `{ message }`，并带有 `idempotentHint: false` 注解。工具包会补充 ID、时间、服务器、客户端、OAuth 主体、会话、追踪 ID 和 `tool.exists`。自由文本会移除令牌、凭据值、电子邮件地址、电话号码、IP 地址、卡号和美国社会保障号码。循环保护机制限制每个实例每分钟最多接受 60 份报告（`limit`）。参阅[智能体反馈](https://mcp-toolkit.nuxt.dev/1.x/observability/feedback)。

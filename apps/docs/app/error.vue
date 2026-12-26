@@ -8,7 +8,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useDocusI18n()
-const nuxtUiLocale = uiLocales.en!
+const nuxtUiLocale = (useNuxtApp().$uiLocale as typeof uiLocales[string] | undefined) || uiLocales.en!
 
 useHead({
   htmlAttrs: {

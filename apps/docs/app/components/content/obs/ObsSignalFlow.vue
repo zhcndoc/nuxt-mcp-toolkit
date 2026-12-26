@@ -16,7 +16,7 @@ const destinations: Destination[] = [
     label: 'OpenTelemetry',
     icon: 'i-lucide-chart-no-axes-gantt',
     to: '/1.x/observability/opentelemetry',
-    summary: 'One server span for the MCP message, marked failed and carrying the exception, inside the HTTP request span.',
+    summary: 'HTTP 请求 span 内包含一个对应 MCP 消息的服务端 span，该 span 标记为失败并携带异常。',
     records: [
       ['span', 'tools/call refund'],
       ['status', 'ERROR'],
@@ -30,7 +30,7 @@ const destinations: Destination[] = [
     label: 'Vercel',
     icon: 'i-simple-icons-vercel',
     to: '/1.x/observability/vercel',
-    summary: 'The same span, read by the MCP view under Observability and grouped by its vercel.rpc attributes.',
+    summary: 'Observability 下的 MCP 视图读取同一个 span，并按其 vercel.rpc 属性分组。',
     records: [
       ['vercel.rpc.outcome', 'execution_failure'],
       ['vercel.rpc.client.name', 'claude-code'],
@@ -43,7 +43,7 @@ const destinations: Destination[] = [
     label: 'evlog',
     icon: 'i-lucide-scroll-text',
     to: '/1.x/observability/evlog',
-    summary: 'MCP fields on the request\'s wide event, next to the fields your tool set with useLogger(event).',
+    summary: '请求的宽事件中包含 MCP 字段，以及工具通过 useLogger(event) 设置的字段。',
     records: [
       ['level', 'error'],
       ['mcp.operation.outcome', 'error'],
@@ -57,7 +57,7 @@ const destinations: Destination[] = [
     label: 'PostHog',
     icon: 'i-simple-icons-posthog',
     to: '/1.x/observability/posthog',
-    summary: 'A $mcp_tool_call event for the analytics views, and an $exception for error tracking.',
+    summary: '一条用于分析视图的 $mcp_tool_call 事件，以及一条用于错误追踪的 $exception 事件。',
     records: [
       ['event', '$mcp_tool_call'],
       ['$mcp_tool_name', 'refund'],
@@ -68,10 +68,10 @@ const destinations: Destination[] = [
   },
   {
     id: 'hooks',
-    label: 'Hooks & observers',
+    label: '钩子与观察器',
     icon: 'i-lucide-radio-tower',
     to: '/1.x/observability/hooks-observers',
-    summary: 'Your server plugin or observer receives the operation and its end, with the original error.',
+    summary: '服务器插件或观察器接收操作及其结束事件，其中包含原始错误。',
     records: [
       ['hook', 'mcp:operation:end'],
       ['operation.name', 'refund'],
@@ -88,11 +88,11 @@ const selectedId = ref('otel')
 <template>
   <figure
     class="my-6 border border-default bg-default not-prose"
-    aria-label="What each observability destination receives for one tool call"
+    aria-label="对于同一次工具调用，各观测目标收到的内容"
   >
     <div class="flex items-center justify-between gap-2 border-b border-default bg-muted/40 px-4 py-2">
-      <span class="font-mono text-xs font-medium text-highlighted">One call, five destinations</span>
-      <span class="font-mono text-[11px] text-dimmed">Select a destination</span>
+      <span class="font-mono text-xs font-medium text-highlighted">一次调用，五个目标</span>
+      <span class="font-mono text-[11px] text-dimmed">选择目标</span>
     </div>
 
     <div class="grid gap-4 p-4 md:grid-cols-[minmax(0,15rem)_1fr]">
@@ -109,14 +109,14 @@ const selectedId = ref('otel')
           </div>
           <div class="mt-2 flex items-center gap-1.5 text-error">
             <span class="size-1.5 rounded-full bg-error" />
-            threw "Refund window closed"
+            抛出 "Refund window closed" 错误
           </div>
         </div>
 
         <div
           class="flex flex-col"
           role="tablist"
-          aria-label="Destinations"
+          aria-label="接收目标"
         >
           <button
             v-for="destination in destinations"

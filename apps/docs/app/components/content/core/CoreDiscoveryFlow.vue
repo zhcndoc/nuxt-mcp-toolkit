@@ -16,39 +16,39 @@ interface CapabilityItem {
 const items: CapabilityItem[] = [
   {
     id: 'tool',
-    label: 'Tool',
+    label: '工具',
     file: 'tools/greet.ts',
     helper: 'defineMcpTool',
     method: 'tools/call',
     target: 'greet({ name: "Ada" })',
-    initiator: 'Model-controlled',
-    summary: 'The AI model calls the tool with validated arguments to read data or run an action.',
+    initiator: '由模型控制',
+    summary: 'AI 模型使用已验证的参数调用工具，读取数据或执行操作。',
     icon: 'i-lucide-wrench',
     pathD: 'M 0 22 C 36 22, 36 72, 72 72',
     nodeY: 22,
   },
   {
     id: 'resource',
-    label: 'Resource',
+    label: '资源',
     file: 'resources/help.ts',
     helper: 'defineMcpResource',
     method: 'resources/read',
     target: 'docs://help',
-    initiator: 'App-controlled',
-    summary: 'The client fetches content by URI and attaches it directly to the conversation.',
+    initiator: '由应用控制',
+    summary: '客户端根据 URI 获取内容，并将其直接附加到对话中。',
     icon: 'i-lucide-database',
     pathD: 'M 0 72 L 72 72',
     nodeY: 72,
   },
   {
     id: 'prompt',
-    label: 'Prompt',
+    label: '提示词',
     file: 'prompts/review-code.ts',
     helper: 'defineMcpPrompt',
     method: 'prompts/get',
     target: '/review-code',
-    initiator: 'User-controlled',
-    summary: 'The user picks a reusable slash command that expands into conversation messages.',
+    initiator: '由用户控制',
+    summary: '用户选择可复用的斜杠命令，将其展开成对话消息。',
     icon: 'i-lucide-message-square',
     pathD: 'M 0 122 C 36 122, 36 72, 72 72',
     nodeY: 122,
@@ -89,7 +89,7 @@ onBeforeUnmount(() => {
 <template>
   <figure
     class="not-prose my-8 border border-default bg-default"
-    aria-label="Automatic MCP file discovery diagram"
+    aria-label="MCP 文件自动发现示意图"
     @mouseenter="isPaused = true"
     @mouseleave="isPaused = false"
     @focusin="isPaused = true"
@@ -99,7 +99,7 @@ onBeforeUnmount(() => {
       <div
         class="flex items-center gap-1"
         role="tablist"
-        aria-label="MCP capability types"
+        aria-label="MCP 能力类型"
       >
         <button
           v-for="(item, index) in items"
@@ -243,17 +243,17 @@ onBeforeUnmount(() => {
 
         <div class="border border-default bg-default p-4 md:self-end md:min-h-[144px] flex flex-col justify-between">
           <div class="flex items-center justify-between gap-2 text-[11px] text-muted">
-            <span class="font-medium text-default">MCP client</span>
+            <span class="font-medium text-default">MCP 客户端</span>
             <span class="font-mono text-primary">{{ active.helper }}()</span>
           </div>
 
           <div class="my-3 space-y-1.5 font-mono text-xs">
             <div class="flex items-baseline gap-2.5">
-              <span class="w-12 shrink-0 text-[11px] text-muted">method</span>
+              <span class="w-12 shrink-0 text-[11px] text-muted">方法</span>
               <span class="text-primary">{{ active.method }}</span>
             </div>
             <div class="flex items-baseline gap-2.5">
-              <span class="w-12 shrink-0 text-[11px] text-muted">target</span>
+              <span class="w-12 shrink-0 text-[11px] text-muted">目标</span>
               <span class="truncate text-highlighted">{{ active.target }}</span>
             </div>
           </div>

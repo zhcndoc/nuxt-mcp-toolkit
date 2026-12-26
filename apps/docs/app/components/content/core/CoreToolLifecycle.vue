@@ -13,12 +13,12 @@ interface LifecycleCase {
 const cases: LifecycleCase[] = [
   {
     id: 'plain',
-    label: 'Plain value',
+    label: '普通值',
     handlerLines: [
       { muted: '// no outputSchema', code: '' },
       { code: 'return \'pong\'' },
     ],
-    stageLabel: 'Wrap text block',
+    stageLabel: '封装为文本块',
     wireStatus: 'CallToolResult',
     wireTone: 'primary',
     wireLines: [
@@ -29,16 +29,16 @@ const cases: LifecycleCase[] = [
       { text: '  }]', accent: 'primary' },
       { text: '}', accent: 'muted' },
     ],
-    note: 'Without outputSchema, strings, numbers, booleans, and arrays become a single text block.',
+    note: '未设置 outputSchema 时，字符串、数字、布尔值和数组都会转换为单个文本块。',
   },
   {
     id: 'object',
-    label: 'Plain object',
+    label: '普通对象',
     handlerLines: [
       { muted: '// no outputSchema', code: '' },
       { code: 'return { id: \'A-19\', total: 42 }' },
     ],
-    stageLabel: 'Structure object',
+    stageLabel: '生成结构化对象',
     wireStatus: 'structuredContent',
     wireTone: 'primary',
     wireLines: [
@@ -50,7 +50,7 @@ const cases: LifecycleCase[] = [
       { text: '  }]' },
       { text: '}', accent: 'muted' },
     ],
-    note: 'A plain object is sent as structuredContent, mirrored as compact JSON text, even without outputSchema.',
+    note: '即使没有 outputSchema，普通对象也会作为 structuredContent 发送，并附上紧凑的 JSON 文本副本。',
   },
   {
     id: 'schema',
@@ -59,7 +59,7 @@ const cases: LifecycleCase[] = [
       { muted: '// outputSchema: z.object({ quotient })', code: '' },
       { code: 'return { quotient: 5 }' },
     ],
-    stageLabel: 'Validate schema',
+    stageLabel: '验证模式',
     wireStatus: 'structuredContent',
     wireTone: 'primary',
     wireLines: [
@@ -71,18 +71,18 @@ const cases: LifecycleCase[] = [
       { text: '  }]' },
       { text: '}', accent: 'muted' },
     ],
-    note: 'With outputSchema, returned objects are validated, placed in structuredContent, and mirrored as JSON text.',
+    note: '设置 outputSchema 后，返回的对象会经过验证，放入 structuredContent，并附上 JSON 文本副本。',
   },
   {
     id: 'thrown',
-    label: 'Thrown error',
+    label: '抛出错误',
     handlerLines: [
       { code: 'throw createError({' },
       { code: '  status: 404,' },
       { code: '  message: \'Order not found\'' },
       { code: '})' },
     ],
-    stageLabel: 'Catch into isError',
+    stageLabel: '捕获并转换为 isError',
     wireStatus: 'isError: true',
     wireTone: 'amber',
     wireLines: [
@@ -94,19 +94,19 @@ const cases: LifecycleCase[] = [
       { text: '  }]' },
       { text: '}', accent: 'muted' },
     ],
-    note: 'H3 and evlog errors become isError results with their message. Any other thrown error becomes mcp.TOOL_FAILED, with its details kept in the server logs.',
+    note: 'H3 和 evlog 错误会变为带有原始消息的 isError 结果。其他抛出的错误变为 mcp.TOOL_FAILED，详情保留在服务器日志中。',
   },
   {
     id: 'protocol',
-    label: 'Protocol error',
+    label: '协议错误',
     handlerLines: [
       { code: 'defineMcpTool({' },
       { code: '  scopes: [\'admin\'],' },
       { code: '  handler: () => \'ok\',' },
       { code: '})' },
     ],
-    stageLabel: 'Pass through',
-    wireStatus: 'JSON-RPC error',
+    stageLabel: '直接传递',
+    wireStatus: 'JSON-RPC 错误',
     wireTone: 'red',
     wireLines: [
       { text: '{', accent: 'muted' },
@@ -116,7 +116,7 @@ const cases: LifecycleCase[] = [
       { text: '  }', accent: 'red' },
       { text: '}', accent: 'muted' },
     ],
-    note: 'Missing scopes, unknown tools, and invalid outputSchema results surface as JSON-RPC errors.',
+    note: '缺少作用域、未知工具以及未通过 outputSchema 验证的结果都会表现为 JSON-RPC 错误。',
   },
 ]
 
@@ -147,13 +147,13 @@ function lineClass(accent?: 'primary' | 'amber' | 'red' | 'muted') {
 <template>
   <figure
     class="not-prose my-8 border border-default bg-default"
-    aria-label="Tool return value and error normalization pipeline"
+    aria-label="工具返回值和错误的规范化流程"
   >
     <div class="flex flex-wrap items-center justify-between gap-x-4 border-b border-default px-4">
       <div
         class="flex flex-wrap items-center gap-1"
         role="tablist"
-        aria-label="Tool outcome scenarios"
+        aria-label="工具结果场景"
       >
         <button
           v-for="(item, index) in cases"
@@ -185,7 +185,7 @@ function lineClass(accent?: 'primary' | 'amber' | 'red' | 'muted') {
       <div class="flex flex-col justify-between p-5">
         <div>
           <div class="mb-3 flex items-center justify-between text-xs">
-            <span class="font-medium text-default">Handler</span>
+            <span class="font-medium text-default">处理程序</span>
             <span class="font-mono text-[11px] text-muted">{{ current.stageLabel }}</span>
           </div>
           <div class="grid">
@@ -232,7 +232,7 @@ function lineClass(accent?: 'primary' | 'amber' | 'red' | 'muted') {
 
       <div class="bg-elevated/30 p-5 md:pl-7">
         <div class="mb-3 flex items-center justify-between text-xs">
-          <span class="font-medium text-default">Wire response</span>
+          <span class="font-medium text-default">协议响应</span>
           <span class="font-mono text-[11px] text-muted">JSON-RPC 2.0</span>
         </div>
         <div class="grid">

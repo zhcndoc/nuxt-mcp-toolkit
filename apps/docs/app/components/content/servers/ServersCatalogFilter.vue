@@ -34,14 +34,14 @@ const views: View[] = [
     label: 'mcp.definitions',
     request: 'import { mcp } from \'@nuxtjs/mcp-toolkit/servers\'',
     shows: () => true,
-    note: 'The complete catalog, as plain JSON. Never filtered per user or by X-MCP-Tools.',
+    note: '普通 JSON 格式的完整目录清单。不会按用户或 X-MCP-Tools 筛选。',
   },
   {
     id: 'readonly',
-    label: 'filter by tag',
+    label: '按标签筛选',
     request: 'mcp.definitions.filter(d => d.tags?.includes(\'readonly\'))',
     shows: entry => entry.tags?.includes('readonly') ?? false,
-    note: 'Groups and tags organize the catalog for your own pages. They never restrict access.',
+    note: '分组和标签可以帮助您整理页面中的目录清单，不能限制访问。',
   },
   {
     id: 'header',
@@ -49,15 +49,15 @@ const views: View[] = [
     request: 'X-MCP-Tools: search,get-page',
     status: '200',
     shows: entry => !isTool(entry) || ['search', 'get-page'].includes(entry.name),
-    note: 'tools/list returns only the named tools. Resources and prompts are unaffected.',
+    note: 'tools/list 仅返回指定的工具，资源和提示词不受影响。',
   },
   {
     id: 'empty',
-    label: 'X-MCP-Tools: (empty)',
+    label: 'X-MCP-Tools:（空）',
     request: 'X-MCP-Tools:',
     status: '200',
     shows: entry => !isTool(entry),
-    note: 'An empty header is an empty allowlist: no tools, resources and prompts unaffected.',
+    note: '空请求头表示空的允许列表，不会列出工具，资源和提示词不受影响。',
   },
   {
     id: 'unknown',
@@ -65,7 +65,7 @@ const views: View[] = [
     request: 'X-MCP-Tools: search,deploy',
     status: '400',
     shows: () => false,
-    note: '400 Unknown MCP tool: deploy. Sent only after origin and authentication checks pass.',
+    note: '400 Unknown MCP tool: deploy。仅在来源检查和身份验证通过后发送。',
   },
 ]
 
@@ -81,18 +81,18 @@ const selectedId = ref('definitions')
 <template>
   <figure
     class="my-6 border border-default bg-default not-prose"
-    aria-label="Which catalog entries each view returns: definitions, a tag filter, and the X-MCP-Tools header"
+    aria-label="各视图返回的目录条目，包括 definitions、标签筛选和 X-MCP-Tools 请求头"
   >
     <div class="flex items-center justify-between gap-2 border-b border-default bg-muted/40 px-4 py-2">
-      <span class="font-mono text-xs font-medium text-highlighted">catalog → what each reader sees</span>
-      <span class="font-mono text-[11px] text-dimmed">Select a view</span>
+      <span class="font-mono text-xs font-medium text-highlighted">目录清单 → 各调用方看到的内容</span>
+      <span class="font-mono text-[11px] text-dimmed">选择视图</span>
     </div>
 
     <div class="p-4">
       <div
         class="flex flex-wrap gap-1.5"
         role="tablist"
-        aria-label="Views"
+        aria-label="视图"
       >
         <button
           v-for="view in views"

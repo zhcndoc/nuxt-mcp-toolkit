@@ -5,8 +5,8 @@ defineProps<{
 }>()
 
 const views = [
-  { id: 'trace', label: 'OpenTelemetry trace', icon: 'i-lucide-chart-no-axes-gantt' },
-  { id: 'event', label: 'evlog wide event', icon: 'i-lucide-scroll-text' },
+  { id: 'trace', label: 'OpenTelemetry 链路', icon: 'i-lucide-chart-no-axes-gantt' },
+  { id: 'event', label: 'evlog 宽事件', icon: 'i-lucide-scroll-text' },
   { id: 'vercel', label: 'Vercel MCP', icon: 'i-simple-icons-vercel' },
 ] as const
 type View = typeof views[number]['id']
@@ -127,22 +127,22 @@ onBeforeUnmount(() => {
 })
 
 const lifecycle = [
-  { icon: 'i-lucide-arrow-down-to-line', title: 'Requests', description: 'Method, session, protocol version, client, HTTP status, duration.' },
-  { icon: 'i-lucide-key-round', title: 'Auth decisions', description: 'Authentication, authorize denials, and missing scopes, with the caller.' },
-  { icon: 'i-lucide-wrench', title: 'Tool, resource & prompt calls', description: 'Name, group, tags, arguments, result, and duration of every call.' },
-  { icon: 'i-lucide-circle-alert', title: 'Outcomes', description: 'success, tool_error, error, refused, cancelled, or input_required.' },
-  { icon: 'i-lucide-eye-off', title: 'Redaction built in', description: 'Arguments and results are opt-in and pass through your redact rules.' },
-  { icon: 'i-lucide-feather', title: 'Zero cost when unused', description: 'Same events on h3-mcp and the SDK engine. No observers, no wrapping.' },
+  { icon: 'i-lucide-arrow-down-to-line', title: '请求', description: '方法、会话、协议版本、客户端、HTTP 状态码和耗时。' },
+  { icon: 'i-lucide-key-round', title: '身份验证决策', description: '身份验证、authorize 拒绝、缺少作用域的情况以及对应的调用方。' },
+  { icon: 'i-lucide-wrench', title: '工具、资源和提示词调用', description: '每次调用的名称、分组、标签、参数、结果和耗时。' },
+  { icon: 'i-lucide-circle-alert', title: '操作结果', description: 'success、tool_error、error、refused、cancelled 或 input_required。' },
+  { icon: 'i-lucide-eye-off', title: '内置脱敏', description: '可选择采集参数和结果，采集的数据会经过您的脱敏规则处理。' },
+  { icon: 'i-lucide-feather', title: '不使用时无额外开销', description: 'h3-mcp 与 SDK 引擎提供相同的事件。没有观察器时无需额外封装。' },
 ] as const
 
-const integrations = ['Vercel', 'evlog', 'OpenTelemetry', 'Sentry', 'Datadog', 'Pino', 'your own metrics'] as const
+const integrations = ['Vercel', 'evlog', 'OpenTelemetry', 'Sentry', 'Datadog', 'Pino', '自定义指标'] as const
 
 // Offsets and widths in percent of the client's 42 ms call.
 const spans = [
-  { name: 'claude-code tools/call', detail: 'client span, from traceparent', start: 0, width: 100, depth: 0, status: 'error' },
+  { name: 'claude-code tools/call', detail: '客户端 span，来自 traceparent', start: 0, width: 100, depth: 0, status: 'error' },
   { name: 'tools/call refund', detail: 'gen_ai.tool.name refund', start: 8, width: 88, depth: 1, status: 'error' },
-  { name: 'db.query orders', detail: 'your span, nested', start: 12, width: 52, depth: 2, status: 'ok' },
-  { name: 'payments.refund', detail: 'your span, status ERROR', start: 68, width: 26, depth: 2, status: 'error' },
+  { name: 'db.query orders', detail: '您的嵌套 span', start: 12, width: 52, depth: 2, status: 'ok' },
+  { name: 'payments.refund', detail: '您的 span，状态为 ERROR', start: 68, width: 26, depth: 2, status: 'error' },
 ] as const
 
 const attributes = [
@@ -211,7 +211,7 @@ const attributes = [
             <div
               class="flex items-center gap-1 overflow-x-auto"
               role="tablist"
-              aria-label="Observability output"
+              aria-label="可观测性输出"
             >
               <button
                 v-for="view in views"
@@ -237,7 +237,7 @@ const attributes = [
               class="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] truncate text-muted"
             >
               <span class="size-1.5 bg-success animate-pulse motion-reduce:animate-none" />
-              /mcp · live · zero config
+              /mcp · 实时 · 零配置
             </span>
             <span
               v-else
@@ -248,7 +248,7 @@ const attributes = [
                 class="size-1.5"
                 :class="settled ? 'bg-error' : 'bg-primary animate-pulse motion-reduce:animate-none'"
               />
-              {{ settled ? 'tools/call refund · error · 42 ms' : 'tools/call refund · running…' }}
+              {{ settled ? 'tools/call refund · 错误 · 42 毫秒' : 'tools/call refund · 运行中…' }}
             </span>
           </div>
 
@@ -271,8 +271,8 @@ const attributes = [
               <dl class="grid grid-cols-3 border-b border-default">
                 <div
                   v-for="stat in [
-                    { label: 'Calls', value: totalCalls.toLocaleString('en-US') },
-                    { label: 'Error rate', value: `${errorRate}%` },
+                    { label: '调用次数', value: totalCalls.toLocaleString('en-US') },
+                    { label: '错误率', value: `${errorRate}%` },
                     { label: 'P95', value: `${p95}ms` },
                   ]"
                   :key="stat.label"
@@ -333,7 +333,7 @@ const attributes = [
               </TransitionGroup>
 
               <p class="px-4 py-3 font-sans text-xs text-muted leading-relaxed">
-                On Vercel, MCP spans reach Vercel's tracing with nothing to install. Add a sampling rule under <span class="text-highlighted">Settings › Tracing</span>, and calls appear in Vercel's MCP observability, grouped by client, tool, and outcome.
+                在 Vercel 上，无需安装额外依赖即可将 MCP span 发送到 Vercel 的追踪系统。在 <span class="text-highlighted">Settings › Tracing</span>下添加采样规则，即可在 Vercel 的 MCP 可观测性视图中按客户端、工具和结果查看调用。
               </p>
             </div>
 
@@ -400,14 +400,14 @@ const attributes = [
 
               <div class="flex items-start justify-between gap-4 pt-3">
                 <p class="font-sans text-xs text-muted leading-relaxed">
-                  Built-in tracing names each span after the MCP semantic conventions, continues the client's <code class="font-mono text-highlighted">traceparent</code>, and nests your own spans under the call.
+                  内置追踪按 MCP 语义约定为每个 span 命名，延续客户端的 <code class="font-mono text-highlighted">traceparent</code>，并将自定义 span 嵌套在本次调用之下。
                 </p>
                 <button
                   type="button"
                   class="shrink-0 font-mono text-xs text-muted hover:text-primary transition-colors motion-reduce:transition-none cursor-pointer"
                   @click="play"
                 >
-                  ↺ Replay
+                  ↺ 重播
                 </button>
               </div>
             </div>
@@ -417,7 +417,7 @@ const attributes = [
 
       <div class="flex flex-wrap items-center justify-between gap-3 border-r border-b border-default bg-muted/15 px-5 py-3">
         <p class="font-mono text-[11px] text-dimmed">
-          Works with
+          支持
           <template
             v-for="(integration, index) in integrations"
             :key="integration"
@@ -431,7 +431,7 @@ const attributes = [
           :to="to"
           class="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-primary transition-colors motion-reduce:transition-none"
         >
-          <span>{{ linkLabel || 'Read the Observability docs' }}</span>
+          <span>{{ linkLabel || '阅读可观测性文档' }}</span>
           <UIcon
             name="i-lucide-arrow-right"
             class="size-3.5 text-primary"
